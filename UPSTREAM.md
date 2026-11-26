@@ -5,7 +5,7 @@
 | Source | Repository | Local clone | Last fetched commit | Skills based on commit |
 | --- | --- | --- | --- | --- |
 | Emil | https://github.com/emilkowalski/skills | `repos/emil` | `64eb3deb9a5fbfa041faf783e0bc3fd635872e9c` | `64eb3deb9a5fbfa041faf783e0bc3fd635872e9c` |
-| Poteto | https://github.com/cursor/plugins | `repos/pstack` | `aaeb0ea3a0584995aa8f55ce44c6c5259414b896` | `aaeb0ea3a0584995aa8f55ce44c6c5259414b896` |
+| Poteto | https://github.com/cursor/plugins | `repos/pstack` | `b7b93c36be9bcc36a74db438e0fd385d660bc559` | `b7b93c36be9bcc36a74db438e0fd385d660bc559` |
 | Benji Taylor | https://github.com/benjitaylor/skills | `repos/benjitaylor` | `299140fafd08df55a9c234e610c3f64af3f45531` | `299140fafd08df55a9c234e610c3f64af3f45531` |
 
 Emil skills are installed under their upstream names, with `$ask-emil` routing to the included specialists. Good CSS and the local Design adapters are removed. Excluded Emil skills remain `ask-sonner`, `pick-ui-library`, `write-swift`, and `animate-expo`. Entry points are regular files; resources and MIT licensing are retained. The Poteto imports follow [POTETO.md](POTETO.md). The Effect skill is version-independent and reads the consuming project’s installed package guidance. It has no upstream release checks or source checkout requirement.

@@ -1,6 +1,6 @@
 # Personal skills for Codex
 
-76 skills: the 56 Poteto core skills retained after excluding `make-bot-ui` and `typescript-best-practices`, sixteen Emil skills under their original names, `effect`, two personal pstack delivery entry points, and Stageshow. Benny is excluded. The former `build`, `prompt`, and `write` wrappers are removed; `bro` and `ketchup` now belong to the adapted Poteto collection.
+77 skills: the 57 Poteto core skills retained after excluding `make-bot-ui` and `typescript-best-practices`, sixteen Emil skills under their original names, `effect`, two personal pstack delivery entry points, and Stageshow. Benny is excluded. The former `build`, `prompt`, and `write` wrappers are removed; `bro` and `ketchup` now belong to the adapted Poteto collection.
 
 ## Install
 
@@ -64,6 +64,7 @@ $effect review this worker's interruption, retries, and resource lifetime.
 | `poteto-mode` | Execute substantial engineering tasks through matching playbooks. |
 | `poteto-help` | Choose a workflow or prepare a concrete task prompt. |
 | `in-your-own-words` | Confirm the intended goal and problem. |
+| `reframe` | Find expert terms for a vague brief, verify examples, and rewrite the brief using those terms. |
 | `sharpen` | Deepen a task and return a rewritten prompt without executing it. |
 | `how` | Explain current architecture, ownership, and runtime flow. |
 | `why` | Investigate design rationale with cited evidence and explicit uncertainty. |
