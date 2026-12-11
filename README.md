@@ -1,6 +1,6 @@
 # Personal skills for Codex
 
-77 skills: the 57 Poteto core skills retained after excluding `make-bot-ui` and `typescript-best-practices`, sixteen Emil skills under their original names, `effect`, two personal pstack delivery entry points, and Stageshow. Benny is excluded. The former `build`, `prompt`, and `write` wrappers are removed; `bro` and `ketchup` now belong to the adapted Poteto collection.
+The collection has 80 skills, including 58 Poteto core skills after excluding `make-bot-ui` and `typescript-best-practices`, 18 Emil skills under their original names, `effect`, two personal pstack delivery entry points, and Stageshow. Benny is excluded. The former `build`, `prompt`, and `write` wrappers are removed; `bro` and `ketchup` now belong to the adapted Poteto collection.
 
 ## Install
 
@@ -86,8 +86,9 @@ $effect review this worker's interruption, retries, and resource lifetime.
 | `maintain-verification-skill` | Audit a verification skill and feature map against source and live behavior. |
 | `create-formal-verification-skill` | Generate and prove a project-specific formal verification workflow. |
 | `maintain-formal-verification-skill` | Keep formal models, properties, and harnesses aligned with changed code. |
-| `statechart` | Check TLA+ models and draw statecharts with paths to broken rules. |
+| `statechart` | Check TLA+ models and Lean 4 proofs, and draw Mermaid charts showing rule violations and proof gaps. |
 | `no-comments` | Review comments and suppressions, fix confirmed findings, and propose enforceable constraints. |
+| `no-prose` | Audit agent instructions, encode enforceable rules as checks, and test remaining prose with blinded ablation. |
 | `correct` | Prevent recurring agent mistakes structurally. |
 | `technical-writing` | Structure and edit technical documents. |
 | `unslop` | Remove formulaic AI prose. |
@@ -137,8 +138,10 @@ Use `$ask-emil` to choose a specialist, or invoke one directly. These replace th
 | `choreograph` | Coordinate several elements that animate together — decide what moves, in what order, how much they overlap, and what stays still — so a group reads as one intentional motion instead of a pile of separate animations. Use when building or fixing a staggered list, a hero entrance, a view swap inside a container, a multi-step flow, an element leaving while its siblings close the gap, a morph between rich states, or any interaction with several moving parts (icon + background + lines, panel + content, items flying into a target). Triggers on — stagger, sequence, choreography, "one after another", crossfade, AnimatePresence mode, hero entrance, multi-step, useAnimate, "feels mechanical", "too much going on", "feels slow to open". |
 | `emil-design-eng` | Emil Kowalski's design-engineering philosophy for UI polish, component design, animation decisions, and the invisible details that make software feel great. Use when building or reviewing a UI component's interactions and polish (press and hover states, popover origin, tooltip timing, transitions vs keyframes, clip-path techniques, drag details) and no narrower skill fits. |
 | `find-animation-opportunities` | Search a codebase or UI for places that don't animate but should, and reject everything that shouldn't. Read-only; it proposes motion with exact values, it does not implement it. Use when the user asks "what could be animated here?" or wants to "make this feel more alive". For fixing existing animations, use improve-animations or review-animations instead. |
+| `fix-layout-shift` | Diagnose and fix unexpected layout movement under throttling, with before-and-after recordings. |
 | `gestures` | Build drag, swipe, and sheet interactions that track the finger 1:1 and stay interruptible. Use when building or fixing anything the user drags, swipes, flings, holds, or dismisses with a gesture — drawers, sheets, swipe-to-dismiss toasts and cards, drag-to-reorder, pull-to-refresh, hold-to-confirm — or when a gesture feels laggy, disconnected from the finger, jumps on release, or can't be caught mid-animation. Triggers on — gesture, drag, swipe, fling, sheet, snap points, Vaul, Motion drag props, rubber-band, pull to refresh, hold to delete, touch-action, "doesn't follow my finger", "jumps when I let go", "can't grab it mid-animation". |
 | `improve-animations` | Survey a codebase's animation and motion code as a senior motion advisor, then produce a prioritized audit and self-contained implementation plans for other agents (or cheaper models) to execute. Read-only on source code — it plans improvements, it does not apply them. Use when the user asks to "improve the animations", "audit the motion", "make this app feel better", or wants a roadmap of animation fixes rather than a review of a single diff. |
+| `interrupt-ui` | Test animations mid-transition and fix jumps, restarts, blocked clicks, and delayed state changes. |
 | `learn-taste` | Turn a session's design corrections into rules, with their why, in DESIGN.md, a project skill, or a lint check. |
 | `mobile-native` | Make a web app feel native on a phone — the small CSS and meta-tag fixes that separate "a website in a browser" from something that feels installed. Covers sticky hover states, tap highlight flashes, the 100vh bug, inputs that zoom the page, laggy taps, pull-to-refresh hijacking scroll, content under the notch, long-press selecting button text, carousels that scroll the wrong way, mismatched status bars, and the rule that you test on real hardware. Use when a web app is being built for or reviewed on mobile, when something "works in Chrome but feels wrong on my phone", when building a PWA, a bottom sheet, a carousel, a full-screen layout, or any touch interaction. For motion itself use animate; for React Native use animate-expo. |
 | `prototype` | Build multiple genuinely different versions of a UI piece you describe, rendered behind a visual picker so you can flip through them live and promote the one that feels right. |
@@ -214,5 +217,5 @@ npm install --no-package-lock
 npm test
 ```
 
-Live TLC checks require Java and `TLA2TOOLS` pointing to `tla2tools.jar`; without it, those tests report skips.
+Live TLC checks require Java and `TLA2TOOLS` pointing to `tla2tools.jar`. Live Lean checks require `LEAN_SYSROOT` pointing to a Lean `v4.34.1` toolchain with `lean` and `lake` in `bin/`.
 On macOS, use `TMPDIR=/private/tmp npm test` if the default temporary directory contains a symlink; upstream's relative-symlink fixture assumes a canonical path.

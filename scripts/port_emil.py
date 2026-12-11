@@ -8,8 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED = {'ask-sonner', 'pick-ui-library', 'write-swift', 'animate-expo'}
 NAMES = {'ask-emil', 'animate', 'animation-performance', 'animation-vocabulary',
          'apple-design', 'break-ui', 'choreograph', 'emil-design-eng',
-         'find-animation-opportunities', 'gestures', 'improve-animations',
-         'learn-taste', 'mobile-native', 'prototype', 'remove-animations', 'review-animations'}
+         'find-animation-opportunities', 'fix-layout-shift', 'gestures', 'improve-animations',
+         'interrupt-ui', 'learn-taste', 'mobile-native', 'prototype', 'remove-animations',
+         'review-animations'}
 
 
 def expected_files(root=ROOT):

@@ -340,6 +340,53 @@ new file mode 100644
 +Every flag names code inside the scope and tells the truth. I invent nothing. Report proposed deletions when working read-only. In a writable, isolated scope, touch only comments and identify refactor targets. I never write application code.
 +
 +Report only. Name touched files, deletion count, `MUST KILL` flags with one line each, and skips.
+diff --git a/no-prose/SKILL.md b/no-prose/SKILL.md
+--- a/no-prose/SKILL.md
++++ b/no-prose/SKILL.md
+@@ -7,11 +7,11 @@
+
+ Audit unstructured agent-facing text in scope, replace enforceable rules with executable code, types, lints, or tests, and keep only prose that proves its value under blinded ablation.
+
+-Scope defaults to the repository root, or to the directories and files the caller names.
++Scope defaults to the repository root, or to the directories and files the caller names. For an audit-only request, report proposed edits and the evidence for them. Apply changes and run experiments within the scope the user requests.
+
+ ## 1. Inventory and classify
+
+-List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
++List every unstructured agent-facing file in scope, including `AGENTS.md`, other project instruction files, `.agents/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
+
+ ## 2. Enforce first and delete dead prose
+
+@@ -22,11 +22,11 @@
+ 3. Never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit. Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification.
+ 4. Shrink always-on root files such as `AGENTS.md` and `CLAUDE.md` to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills or path-scoped rules instead of moving them into always-on root files.
+
+-If zero prose survives Step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. When the caller only asked for an audit and pruned files across multiple docs, close with a brief next-step pointer to Step 3 for the surviving prose instead of padding the reply with an unrun plan.
++If zero prose survives Step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. If the requested work ends with the audit or enforcement pass, list the surviving claims that would need ablation.
+
+ ## 3. Run a blinded ablation eval on surviving prose
+
+-Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) of the **poteto-mode** skill for blinding and grading hygiene whenever surviving prose remains to justify.
++Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) for blinding, grading, and running each Codex configuration in isolation.
+
+ 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
+ 2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
+@@ -34,12 +34,12 @@
+    - Condition A has the full current instructions and skills.
+    - Condition B has domain-only instructions.
+    - Condition C has minimal root instructions only, with zero skills and zero extra docs.
+-4. Audit every run's raw transcript for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
+-5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons.
++4. Use [scoped host history](../poteto-mode/references/codex.md) to check actual file opens and cross-condition reads of Git history, sibling branches, or other runs. Mark these checks unverified when traces are unavailable.
++5. Grade blinded diffs and built artifacts. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests. If subjective scoring can change the decision, use an independent Codex judge where available and swap presentation order for pairwise comparisons.
+
+ ## 4. Report, prune by the rule, and encode failures
+
+ 1. Report the scorecard across Conditions A, B, and C with medians, replicate spreads, probe pass rates, and byte sizes before and after.
+ 2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.
+-3. Delete every doc, rule, or skill that fails the pre-registered prune rule. Never rationalize keeping prose that missed the bar.
++3. Apply the pre-registered prune rule to valid results within the requested edit scope. Keep any text whose result is inconclusive and report why.
+ 4. Convert every recurring failure mode seen across replicates into a test, type, or lint instead of adding new prose.
 diff --git a/poteto-help/SKILL.md b/poteto-help/SKILL.md
 --- a/poteto-help/SKILL.md
 +++ b/poteto-help/SKILL.md
@@ -405,7 +452,7 @@ diff --git a/poteto-help/SKILL.md b/poteto-help/SKILL.md
 
  ## Pick a skill
 
-@@ -76,10 +66,9 @@
+@@ -77,10 +67,9 @@
  | Know what a small diff could break outside itself | [`$blast-radius`](../blast-radius/SKILL.md) |
  | Settle types and module shape before code that crosses a function boundary | [`$architect`](../architect/SKILL.md) |
  | Get several attempts at one brief, merged into the best one | [`$arena`](../arena/SKILL.md) |
@@ -418,24 +465,27 @@ diff --git a/poteto-help/SKILL.md b/poteto-help/SKILL.md
  | Strip comments before review, using a reviewer that didn't write them | [`$no-comments`](../no-comments/SKILL.md) |
  | Clean AI tells out of prose | [`$unslop`](../unslop/SKILL.md) |
  | Write docs, an RFC, a README, a PR description, or a commit message to a standard | [`$technical-writing`](../technical-writing/SKILL.md) |
-@@ -96,7 +85,6 @@
- | Turn their own working habits into a personal mode skill | [`$automate-me`](../automate-me/SKILL.md) |
+@@ -98,7 +87,6 @@
  | Turn what a finished task taught into skill edits | [`$reflect`](../reflect/SKILL.md) |
  | Stop agents from repeating the same mistakes in this repo | [`$correct`](../correct/SKILL.md) |
+ | Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`$no-prose`](../no-prose/SKILL.md) |
 -| Build a page whose buttons wake a Grok Bot over a webhook | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
  | Find their way around pstack | `$poteto-help` |
 
  If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
-@@ -109,15 +97,9 @@
+@@ -110,17 +98,11 @@
+ - `$interrogate` reviews the diff. `$blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
  - `$recall` rebuilds context across recent chats. `$ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
  - `$figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
-
+-- `$correct` starts from recurring agent mistakes and encodes fixes. `$no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
+-
 -Not in pstack:
 -
 -- `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin.
 -- `/loop` and `/create-skill` are Cursor built-ins.
 -- pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
--
++- `$correct` encodes fixes for recurring agent mistakes. `$no-prose` audits existing docs, rules, and skills and uses blinded ablation to decide which prose to keep.
+
  ## Playbooks and principles
 
 -Playbooks are step lists inside `$poteto-mode`, not skills, so they have no slash command. Inside `$poteto-mode`, describing the task picks one, and these phrases name one directly:
@@ -443,7 +493,7 @@ diff --git a/poteto-help/SKILL.md b/poteto-help/SKILL.md
 
  - "babysit this pr" or "check on pr 123" runs Babysit. It drives the PR to merge-ready and stops there. It doesn't merge unless the user asks to merge, land, or ship.
  - "land the stack" runs Shipping.
-@@ -126,26 +108,26 @@
+@@ -129,26 +111,26 @@
  - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
  - "run the eval playbook" runs Eval.
 
@@ -479,7 +529,7 @@ diff --git a/poteto-help/SKILL.md b/poteto-help/SKILL.md
 
  ## Make pstack my own
 
-@@ -154,8 +136,6 @@
+@@ -157,8 +139,6 @@
  - `$poteto-mode write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
  - Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 
@@ -724,18 +774,19 @@ diff --git a/poteto-mode/playbooks/eval.md b/poteto-mode/playbooks/eval.md
 --- a/poteto-mode/playbooks/eval.md
 +++ b/poteto-mode/playbooks/eval.md
 @@ -17,9 +17,9 @@
- 1. **Frame.** State what variant is under test and what behavior counts as success. Write the rubric (3-6 concrete criteria) for the judge only. Hold it back from candidates.
+ 1. **Frame and preregister.** Freeze the variants, tasks, grading checks, exclusion rule, and promote threshold before running. Pair the variant against an unmodified control arm on identical `(task, model)` cells. Add a negative-control task when the edit could over-trigger or bloat unrelated work. For multi-part edits, run an ablation (minimal subset or leave-one-out) so dead clauses do not ride along. Define deterministic behavioral checks first; write a 3-6 criterion rubric only for subjective dimensions a judge must score, and hold both back from candidates.
  2. **Set up sanitized environments.** Per-candidate working dir with the variant in place. Plant any context an organic task would have: a project skeleton, the skills the candidate would naturally read.
- 3. **Author one organic prompt.** What a user would type. No leakage of what's being measured.
--4. **Spawn N parallel candidates** on different models per the **arena** skill's Phase B. Each works in its own sanitized dir. Same prompt to each. Pick each subagent's reasoning level for the job, per the Subagents section. An agent that only dispatches, polls, or packs results runs on `claude-opus-5-5-medium-fast`.
--5. **Spawn one blinded judge** on a different model family per the **arena** skill's Phase C. Judge sees outputs by sanitized label and the rubric, never a model name.
--6. **Verify the chain from transcripts, not self-report.** Read each candidate's local transcript under the active workspace's `agent-transcripts/` directory (the system prompt names this path). Do not glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects. Look at which files each candidate actually opened. Grade chain-following from the files it really read plus the shape of the code, never from the candidate's own claims.
-+4. **Run each Codex configuration** per [$arena](../../arena/SKILL.md). Use the same prompt and independent, sanitized workspaces. Record the actual models and settings. If you must run serially, keep the artifacts separate and disclose any shared context.
-+5. **Use a blinded Codex judge** when independent review is available. Show anonymized outputs and the rubric. State when the result relies on a single judge or self-review.
-+6. **Verify available traces.** Use [scoped host history](../references/codex.md) to confirm actions and files read. Score observable artifact behavior independently. Mark the chain-following result unverified when traces are unavailable.
- 7. **Read every candidate output yourself** end to end. Compare to the judge's verdict. Disagreement means a model is biased or the rubric is ambiguous. Synthesize.
+ 3. **Author organic prompts.** Use what a user would type. No leakage of what's being measured. Pilot baseline once to rule out ceiling or floor effects before scaling up.
+-4. **Spawn N parallel candidates** on different models per the **arena** skill's Phase B. Each works in its own sanitized dir with the same prompt per `(task, model)` cell. Run `k >= 2` independent trials per cell when stochastic variance could flip the verdict (report spread or `pass^k`, and call gaps inside noise inconclusive). Pick each subagent's reasoning level for the job, per the Subagents section. An agent that only dispatches, polls, or packs results runs on `claude-opus-5-5-medium-fast`.
+-5. **Grade deterministically first, then spawn one blinded judge** from a vendor other than yours, per the **arena** skill's Phase C (skip the judge when deterministic checks decide the outcome). Judge sees outputs by sanitized label and the subjective rubric only. Never a model name.
+-6. **Verify manipulation adherence and zero contamination from transcripts, not self-report.** Read each candidate's local transcript under the active workspace's `agent-transcripts/` directory (the system prompt names this path). Do not glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects. Confirm treatment opened the variant and control never read sibling variants, git history, or other runs. Grade chain-following from the files really read plus output shape, never self-report. When dropouts or non-adherence occur, report intention-to-treat totals over all assigned runs before any per-protocol slice.
+-7. **Read every candidate output yourself** end to end. Compare to the judge's verdict. Disagreement means a model is biased or the rubric is ambiguous. When output quality is human-read prose or judgment, include blinded baseline-vs-variant pairs so the operator can judge quality directly. Synthesize.
++4. **Run each Codex configuration** per [$arena](../../arena/SKILL.md). Use independent, sanitized workspaces and the same prompt and settings within each `(task, model)` cell. Record the actual models and settings. Run at least two independent trials per cell when variance could change the decision. Report spread or `pass^k`, and call gaps inside noise inconclusive. If the host or authorization limits you to serial runs, keep the artifacts separate and disclose any shared context.
++5. **Grade deterministically first.** When subjective scoring can change the decision and independent review is available, use a blinded Codex judge per [$arena](../../arena/SKILL.md). Give the judge anonymized outputs and the subjective rubric. State when the result relies on a single judge or self-review.
++6. **Verify available traces.** Use [scoped host history](../references/codex.md) to check that treatment runs opened the variant and control runs stayed clear of sibling variants, Git history, and other runs. Score observable behavior independently. Report adherence and contamination checks as unverified when traces are unavailable. For dropouts or non-adherence, report totals for all assigned runs before reporting the subset that followed the protocol.
++7. **Read every candidate output yourself** end to end. When a judge ran, resolve disagreements against the evidence and rubric. When output quality is prose or judgment, include blinded baseline and variant pairs so the operator can judge them directly.
 
- **Reply:** variant under test, rubric, per-candidate notes, judge's verdict, your synthesis, and a recommendation for whether to promote the variant.
+ **Reply:** variant under test, checks and rubric, per-candidate notes, judge's verdict (if run), blinded pairs (when prose or judgment matters), your synthesis, and a recommendation for whether to promote, trim, or reject the variant.
 diff --git a/poteto-mode/playbooks/feature.md b/poteto-mode/playbooks/feature.md
 --- a/poteto-mode/playbooks/feature.md
 +++ b/poteto-mode/playbooks/feature.md
