@@ -13,7 +13,7 @@ The scope is what the user names. Otherwise it is the branch diff from its merge
 
 ## Fan out
 
-Run [arena](../arena/SKILL.md) Phase A steps 3 and 4 and Phase B, using the `interrogate reviewers` role. Provide each Codex reviewer the same scoped snapshot. Include uncommitted changes in the input. Keep repro artifacts isolated from the source checkout. If no independent reviewer can run, do the adversarial pass directly and label the result as self-review. Give each reviewer this brief:
+Run Phase A steps 3 and 4 and Phase B of the **arena** skill, using `interrogate reviewers` in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. If delegation is unavailable, run the pass directly and label it as self-review. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
 
 > Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
 

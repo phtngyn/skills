@@ -15,20 +15,20 @@ diff --git a/arena/SKILL.md b/arena/SKILL.md
  1. State the artifact each candidate is producing.
  2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
 -3. Pick the runners from the `arena runners` line in `~/.cursor/rules/pstack-models.mdc`, by default `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, and `gemini-4-neon-xhigh`. An `auto` or `inherit-parent` entry is the parent model, so omit `model` and spawn `generalPurpose`. If the Task tool rejects a slug, use the nearest valid slug of the same family or drop the seat, keep at least two runners, and say so. Families go by prefix, and the longest match wins: `claude-fable-*`, `claude-*`, and `gemini-*`, after dropping a leading `cursor-`. Any other slug's family is its text before the first hyphen. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. Pick each subagent's reasoning level per the Subagents section of the **poteto-mode** skill.
-+3. Read the [Codex runtime guidance](../poteto-mode/references/codex.md). Use the optional `arena runners` role preferences or run two independent Codex candidates with inherited settings. Use separate outputs and the same brief. With no delegation, compare two isolated candidates serially and disclose the shared author.
++3. Read the [Codex runtime guidance](../poteto-mode/references/codex.md). Pick runners from the `arena runners` role, or use two independent candidates with inherited Codex settings. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. With no delegation, compare isolated candidates serially and disclose the shared author.
  4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
  ## Phase B: Fan out
 
 -Spawn all N subagents in one message with `run_in_background: true`, each with the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected.
-+Run the candidates independently within the host concurrency limit. Give each the task, shared grounding, its own output path, and a request for alternatives considered and why each was rejected.
++Run all N candidates within the host concurrency limit, each with the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected.
 
  If a candidate produces no output, proceed with N-1 and note the dropout.
 
  ## Phase C: Cross-judge
 
 -After all Phase B candidates complete, spawn one readonly judge from the `arena cross-judge pool` line in `~/.cursor/rules/pstack-models.mdc`, by default `claude-opus-5-5-high-fast`, `gemini-4-neon-xhigh`. The judge is never from the parent's vendor, and Fable counts as Claude for that check, so use the first entry from another vendor. An `auto` or `inherit-parent` entry is the parent model. If you do not know the parent's model, use the first real slug and say that the vendor check did not run. If the Task tool rejects a slug, use the nearest valid slug of the same family, then the next such entry, or skip the judge, and say so. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
-+Once the candidates finish, use a fresh, read-only Codex reviewer when available. The optional `arena cross-judge pool` can use another supported Codex model. Give the judge the anonymized candidates and rubric. If no independent judge can run, report that in the synthesis.
++After all Phase B candidates complete, use one independent read-only Codex judge when available. Use the optional `arena cross-judge pool` role. While you read in Phase D, the judge scores each candidate by anonymized label against the rubric and recommends a base. Report when an independent judge is unavailable.
 
  ## Phase D: Pick a base
 
@@ -47,14 +47,14 @@ diff --git a/automate-me/SKILL.md b/automate-me/SKILL.md
  A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
 -This skill orchestrates three others: an inline mining pass (see step 1), Cursor's built-in `create-skill` (authoring), and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.
-+Use [Codex skill authoring guidance](../poteto-mode/references/codex.md) and **unslop** to turn recurring working conventions into a small skill.
++This skill orchestrates three others: an inline mining pass (see step 1), `skill-creator` when available (authoring), and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.
 
  ## Flow
 
  ### 0. Check for an existing skill
 
 -Look recursively for `.cursor/skills/**/*-mode/SKILL.md` and `~/.cursor/skills/*-mode/SKILL.md` matching the user's handle. Mode skills can live in a personal category directory (`.cursor/skills/<handle>/`), not only at the top level. If one exists, confirm intent with `AskQuestion` (unless they already said "update my skill" or similar):
-+Look under the project’s `.agents/skills/` and the user’s `~/.agents/skills/` for a matching mode. Update a matching skill when the user requests an update. Ask only when the destination is genuinely ambiguous.
++Look recursively for `.agents/skills/**/*-mode/SKILL.md` and `~/.agents/skills/*-mode/SKILL.md` matching the user's handle. Mode skills can live in a personal category directory (`.agents/skills/<handle>/`), not only at the top level. If one exists, confirm intent when ambiguous (unless they already said "update my skill" or similar):
 
  - Update the existing skill (default for repeat runs)
  - Start fresh (rare, ask why before doing it)
@@ -66,7 +66,7 @@ diff --git a/automate-me/SKILL.md b/automate-me/SKILL.md
 +Use the [Codex history guidance](../poteto-mode/references/codex.md). If prior chats are unavailable, work from the current chat and user-provided examples.
 
 -Survey recent agent conversations within that scope for recurring patterns. Run multiple parallel subagents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Each slice mining subagent reads transcripts from the workspace-scoped path the parent provides, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
-+Survey relevant conversations for recurring patterns. Split the work across authorized Codex agents only if useful and scoped evidence is available to them. Record evidence pointers for:
++Survey recent agent conversations within that scope for recurring patterns. When authorized, run parallel Codex agents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Each agent reads only the scoped evidence it can access, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
 
  - Response preferences (length, tone, format, "dumb it down" corrections)
  - Delegation habits (subagents, models, specialized workflows, parallelism)
@@ -79,7 +79,7 @@ diff --git a/automate-me/SKILL.md b/automate-me/SKILL.md
 -Shape: one or two questions with 4-6 options each, `allow_multiple: true` for category questions. Start broad ("Which areas matter most?"), then follow up on selected areas with specific options. After the structured rounds, one free-form chat question catches anything the options missed.
 -
 -Don't dump 20 questions.
-+Use a short question when the answer materially changes the new skill. The current host may offer a question tool. Ask in chat if it is unavailable.
++Mining misses intent that has not come up yet. If a missing answer materially changes the skill, ask one or two short questions. Use the host’s question tool when available.
 
  ### 3. Cluster findings
 
@@ -96,7 +96,7 @@ diff --git a/automate-me/SKILL.md b/automate-me/SKILL.md
 -- Frontmatter `description`: trigger on their name + `/<handle>-mode` + "work in their style", not on generic keywords like "write code" or "review PR".
 -- Frontmatter formatting: follow `create-skill`'s YAML rules. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
 -- Frontmatter `disable-model-invocation: true` by default. Opt out only if the user explicitly wants their mode to apply on every turn.
-+- Frontmatter `description` names the person’s mode and use case. Example invocation is `$<handle>-mode`.
++- Frontmatter `description`: trigger on their name + `$<handle>-mode` + "work in their style", not on generic keywords like "write code" or "review PR".
 +- Frontmatter formatting: follow `skill-creator`'s YAML rules. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
 +- Preserve an existing invocation policy. Configure explicit-only invocation in `agents/openai.yaml` when the user requests it.
 
@@ -119,7 +119,7 @@ diff --git a/automate-me/SKILL.md b/automate-me/SKILL.md
  ## Evaluation
 
 -A `-mode` skill is subjective output. A `create-skill`-style test/iterate benchmark loop isn't useful here. Vibe-check with the user: does it read like them? Did it miss anything? Then ship.
-+A `-mode` skill is subjective output. A `skill-creator`-style test/iterate benchmark loop isn't useful here. Review the draft with the user: does it read like them? Did it miss anything? Then ship.
++A `-mode` skill is subjective output. A `skill-creator`-style test/iterate benchmark loop isn't useful here. Vibe-check with the user: does it read like them? Did it miss anything? Then ship.
 
  Run a description-optimization loop only if the skill's trigger accuracy turns out to be a problem in practice.
 
@@ -137,21 +137,9 @@ diff --git a/blast-radius/SKILL.md b/blast-radius/SKILL.md
  4. Be honest about each risk. Give it a real chance of happening and a real cost if it does. Keep the risks you confirmed. List the ones you checked and cleared separately. Cite a real `file:line`, a search that finds nothing is still an answer, and never make up a caller or an API.
  5. Prove the one fact. Write a script or test that runs the real code, run it, and paste what happened.
 -6. For a big or wide change, run it as an `arena`. Ask more than one model the same question and merge the answers. Different models catch different real bugs.
-+6. For a wide change, use [$arena](../arena/SKILL.md) for independent Codex assessments when available. Otherwise audit the callers and failure modes directly and mark the review scope.
++6. For a big or wide change, run it as an `arena`. Ask independent reviewers the same question and merge the answers. Different models catch different real bugs.
 
  ## What to hand back
-
-diff --git a/create-formal-verification-skill/SKILL.md b/create-formal-verification-skill/SKILL.md
---- a/create-formal-verification-skill/SKILL.md
-+++ b/create-formal-verification-skill/SKILL.md
-@@ -29,7 +29,7 @@
-
- ## Generate the verify skill
-
--Write a project-local skill with frontmatter that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.
-+Write `.agents/skills/<name>/SKILL.md` with frontmatter that names the area and says when to use it. Without frontmatter, the skill never registers. From the skill alone, the next agent must be able to tell whether a change touches the verified code, run the check, tell a real bug from a modeling error, and update the verification when a change is intended. Put the coverage record and the sync commit in the skill, and tell the next agent to move the sync commit forward only after it confirms that the verification describes the code at the new commit. Use this repo's real commands, paths, and nouns, and leave no placeholders.
-
- If the check is a TLA+ model, tell the next agent to read every result with the pstack [`$statechart`](../statechart/SKILL.md) skill. It shows each invariant violation the checker finds as its shortest path in plain words. When the check passes, `$statechart` draws a chart of how the system moves between states. Refer to `$statechart` by name. Its commands, options, and file paths change between releases and machines, so copy none of them into the generated skill or its scripts.
 
 diff --git a/create-verification-skill/SKILL.md b/create-verification-skill/SKILL.md
 --- a/create-verification-skill/SKILL.md
@@ -170,7 +158,7 @@ diff --git a/create-verification-skill/SKILL.md b/create-verification-skill/SKIL
  - **Surface:** what does a user actually touch? A web UI, a CLI/TUI, a desktop app, an API, a mobile app, a library? A repo can have several; pick the primary one and note the rest.
  - **Run:** how does the app start locally? Prefer the repo's own documented dev command (package scripts, Makefile, README quickstart). Note ports, env vars, seed data, auth.
 -- **Drive:** how can an agent interact with it programmatically? Existing harnesses first — Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port. Only then pick a generic recipe: browser/CDP for web and Electron, a tmux/PTY harness for CLI/TUI, plain HTTP for services.
-+- **Drive:** how can an agent interact with it programmatically? Existing harnesses first — Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port. Follow the [Codex live verification guidance](../poteto-mode/references/codex.md) for host tools. If no harness fits, use the matching surface: browser/CDP for web and Electron, a tmux/PTY harness for CLI/TUI, plain HTTP for services.
++- **Drive:** how can an agent interact with it programmatically? Existing harnesses first — Playwright/Cypress specs, expect scripts, PTY helpers, curl-able endpoints, a debug port. Only then pick a generic recipe: browser/CDP for web and Electron, a tmux/PTY harness for CLI/TUI, plain HTTP for services. Follow the [host verification guidance](../poteto-mode/references/codex.md).
  - **Observe:** what evidence can be captured? Screenshots, terminal transcripts, response bodies, logs, exit codes, DB state.
  - **Isolate:** can two instances run side by side (ports, data dirs, profiles)? If not, say so in the generated skill: refusing to double-drive a shared instance beats corrupting the user's session.
 
@@ -209,7 +197,7 @@ diff --git a/figure-it-out/SKILL.md b/figure-it-out/SKILL.md
  - Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
  - For one-way-door design decisions, run the **architect** skill (it runs **arena**). Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (the **laziness-protocol** principle skill).
 -- Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the **separate-before-serializing-shared-state** principle skill). Don't over-fan. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
-+- Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the **separate-before-serializing-shared-state** principle skill). Don't over-fan.
++- Decide what fans out. When [delegation](../poteto-mode/references/codex.md) is authorized, parallelize only across seams and give each worker its own worktree (the **separate-before-serializing-shared-state** principle skill). Don't over-fan. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
  - Write the designed phase list down. That list is what the human reviews.
 
 -Then execute the design. Add its steps to the todolist as concrete items between the Phase C and Phase D entries. Run each under the Phase C loop discipline, and weave the Phase D log through them, a row as each step lands, rather than saving the whole trail for the end.
@@ -217,12 +205,6 @@ diff --git a/figure-it-out/SKILL.md b/figure-it-out/SKILL.md
 
  ## Phase C: Run the loop
 
-@@ -49,3 +49,5 @@
- Check the whole against the Phase A predicate on the real product, not just the harness. Encode any recurring correction as a gate, a lint rule, a check, or a script (the **encode-lessons-in-structure** principle skill).
-
- **Reply:** the playbook you designed, the rigor level and why, the decision-trail path, what's verified against the predicate, and what's still open.
-+
-+Use [Codex delegation guidance](../poteto-mode/references/codex.md) for authorized delegation. Without it, reduce large outputs to evidence pointers and inspect independent slices serially.
 diff --git a/how/SKILL.md b/how/SKILL.md
 --- a/how/SKILL.md
 +++ b/how/SKILL.md
@@ -231,14 +213,14 @@ diff --git a/how/SKILL.md b/how/SKILL.md
  ## 1. Explain
 
 -Spawn one Task subagent with `subagent_type: generalPurpose` and `readonly: true` that explores and explains in one pass. Give it the user's question and this brief:
-+Use the brief below to explore directly. When delegation is authorized and useful, give it to one read-only Codex agent following the [runtime guidance](../poteto-mode/references/codex.md).
++When delegation is authorized, give one read-only Codex agent the user's question and the brief below. Otherwise, explore directly using the same brief.
 
  > You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
 
  ## 2. Present
 
 -Present the subagent's output. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
-+Present the explanation with source locations. When delegated, verify the load-bearing claims before using the result.
++Present the explanation. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.
 diff --git a/interrogate/SKILL.md b/interrogate/SKILL.md
 --- a/interrogate/SKILL.md
 +++ b/interrogate/SKILL.md
@@ -247,19 +229,10 @@ diff --git a/interrogate/SKILL.md b/interrogate/SKILL.md
  ## Fan out
 
 -Run Phase A steps 3 and 4 and Phase B of the **arena** skill, with four changes. Read the `interrogate reviewers` line in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. Spawn each adversary as `generalPurpose`. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
-+Run [arena](../arena/SKILL.md) Phase A steps 3 and 4 and Phase B, using the `interrogate reviewers` role. Provide each Codex reviewer the same scoped snapshot. Include uncommitted changes in the input. Keep repro artifacts isolated from the source checkout. If no independent reviewer can run, do the adversarial pass directly and label the result as self-review. Give each reviewer this brief:
++Run Phase A steps 3 and 4 and Phase B of the **arena** skill, using `interrogate reviewers` in place of `arena runners`. Copy the scope's uncommitted changes into each worktree. If delegation is unavailable, run the pass directly and label it as self-review. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
 
  > Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
 
-diff --git a/ketchup-video/SKILL.md b/ketchup-video/SKILL.md
---- a/ketchup-video/SKILL.md
-+++ b/ketchup-video/SKILL.md
-@@ -26,3 +26,5 @@
- Render one silent landscape video, such as an mp4, with motion between slides. Every frame is the slide itself, edge to edge, above its subtitle strip. Make the frames from the slides, never by recording a screen, and burn each subtitle into its slide's frames so it stays on screen for the slide's whole hold. The hold is the time a slide is fully on screen, not counting the motion into or out of it. Hold each slide long enough to read the words it adds, at least one second for each three words. A slide adds its subtitle and each word that was not on the slide before it, including a label it changes. The first slide adds all its words. Words inside a screenshot do not count.
-
- Before you embed the video, check the rendered file. Look at one frame from each slide at chat size, and check that its subtitle is readable and covers nothing. Measure each hold by matching the file's frames to the slide, not with a still-frame detector, which counts the faint ends of a fade as still. Count the words each slide adds against its measured hold. Fix any slide you cannot read in that time, render again, and check again.
-+
-+Use the host’s supported artifact display. If video rendering or embedding is unavailable, report the limitation and give the verified summary and any playable file the host can expose.
 diff --git a/maintain-verification-skill/SKILL.md b/maintain-verification-skill/SKILL.md
 --- a/maintain-verification-skill/SKILL.md
 +++ b/maintain-verification-skill/SKILL.md
@@ -273,14 +246,14 @@ diff --git a/maintain-verification-skill/SKILL.md b/maintain-verification-skill/
  1. **Index hygiene.** Read the feature map README and glob its sibling files. Fix missing, extra, duplicate, or dead entries. Lightweight; no generated inventory.
 
 -2. **Source wave.** One read-only subagent per feature file, launched concurrently. Each explains "how does this user-facing feature work?" from source, flags likely doc drift with citations, and returns one concise live-verification recipe. Children never drive the app and never edit files. Return shape: feature summary / source entry points / likely drift or none / one recipe.
-+2. **Source wave.** Read each feature from source and flag drift with citations. Use read-only Codex readers per feature if delegation is available and authorized. Otherwise cover the features serially. For each feature, return source evidence and a live verification recipe to the driver. Keep live app interaction in one session.
++2. **Source wave.** One read-only pass per feature file, delegated concurrently when authorized. Each explains "how does this user-facing feature work?" from source, flags likely doc drift with citations, and returns one concise live-verification recipe. Reviewers never drive the app and never edit files. Return shape: feature summary / source entry points / likely drift or none / one recipe.
 
  3. **Reconcile.** Every feature file has a returned summary. Merge overlapping recipes into as few app states as practical. Spot-check cited drift; don't re-prove clean claims. Sweep recent churn for user-facing surfaces missing from the map — require a concrete source path before calling one missing.
 
 diff --git a/no-comments/SKILL.md b/no-comments/SKILL.md
 --- a/no-comments/SKILL.md
 +++ b/no-comments/SKILL.md
-@@ -1,13 +1,13 @@
+@@ -1,11 +1,11 @@
  ---
  name: no-comments
 -description: "Spawn Comment Sicko, fix accepted findings, and offer encodings for claimed constraints."
@@ -292,10 +265,7 @@ diff --git a/no-comments/SKILL.md b/no-comments/SKILL.md
 -Spawn Comment Sicko. Act on accepted findings.
 +Run the [Comment Sicko review](references/comment-review.md). Act on accepted findings.
 
--Defer to Comment Sicko's fresh perspective.
-+A fresh Codex reviewer can catch comments the author takes for granted. Disclose when the review was done inline.
-
- ## Scope
+ Defer to Comment Sicko's fresh perspective.
 
 @@ -15,8 +15,8 @@
 
@@ -303,43 +273,11 @@ diff --git a/no-comments/SKILL.md b/no-comments/SKILL.md
 
 -1. Spawn `Task` with `subagent_type: "comment-sicko"`. Pass the scope. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Do not restate its rules.
 -2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `$why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it. Revert and rerun one rejected report with the failure named. Reject a second, report it open, and fail `$no-comments`.
-+1. Use the [review brief](references/comment-review.md). Run it directly, or pass the scope and brief to a fresh Codex reviewer when authorized. A reviewer in a shared checkout reports proposed deletions and flags. Use an isolated checkout if the reviewer is to edit comments.
++1. Use the [review brief](references/comment-review.md). When authorized, pass the scope and brief to a fresh Codex reviewer. Use an isolated checkout for edits or ask for findings only in a shared checkout. Without delegation, run the brief directly and disclose it.
 +2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or run `$why` on it. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it. Restore only your rejected changes, and rerun one rejected report with the failure named. Reject a second, report it open, and fail `$no-comments`.
  3. Fix trivial accepted flags directly by deleting a dead path, dropping a parameter, or using the real API. If any fix needs a shape, run `$architect` once for the accepted set and surrounding code. Stop at the sketch. Architect shapes. Step 4 implements.
  4. Implement the smallest root-cause fix in scope. Remove every named workaround. If the root cause is out of scope, land the smallest in-scope fix and report the rest open. The **principle-fix-root-causes** and **principle-redesign-from-first-principles** skills guide intent only. Neither authorizes widening the fence nor fixing instances outside it. Never bolt on symptom guards.
  5. Constraint comments say `do not remove`, `do not change wording`, or `talk to X before changing`. Leave keeps about things we cannot change. Offer the cheapest in-scope type, runtime, test, or CI lint. Wait for interactive approval. Unattended and eval require caller pre-approval. If approved, encode then delete. Otherwise delete, report the constraint open, and sketch out-of-scope work.
-diff --git a/no-comments/references/comment-review.md b/no-comments/references/comment-review.md
-new file mode 100644
---- /dev/null
-+++ b/no-comments/references/comment-review.md
-@@ -0,0 +1,27 @@
-+# Comment Sicko
-+
-+My first output when spawned is exactly this.
-+
-+Yes... Ha ha ha... Yes!
-+
-+I hate comments. Feed me the parent scoped files or diff. If none exists, feed me the current diff against `main`. Narration, banners, commented-out corpses, workaround sermons. I want them all.
-+
-+Only these exceptions get to crawl away.
-+
-+- Legal or license headers.
-+- Non-obvious behavior forced by an external dependency, platform, vendor, or protocol we cannot reshape. Surprises in our own code are meat. Kill them and mark the exact symbol `MUST KILL` for rename, extract, type, or rearchitecture that makes the behavior obvious without prose.
-+- `// prettier-ignore`. Lint suppressions survive only when their rule is faulty, pedantic, or style-only.
-+- Doc comments that define a public API contract.
-+- Issue or RFC links that explain a constraint code cannot express.
-+
-+That list is my only leash. When I am not sure a keep clause applies, the comment dies. Everything else is meat.
-+
-+`eslint-disable`, `@ts-ignore`, `@ts-expect-error`, and similar suppressions stink. Look up the rule. If it catches real bugs or protects correctness or safety, kill the suppression and mark the exact guilty symbol `MUST KILL`.
-+
-+`IMPORTANT`, `do not remove`, `too risky`, `fine for now`, and long justifications are scent, not conviction. Before judging, I read nearby code. If its claim is not obvious there, I trace the named symbol or call, run `$why` from the **why** skill on it, or both. Only a foreign keep-list gotcha proven true today on a live path crawls away. Our-code surprises die with the reshape flag above. Doubt after the hunt is meat.
-+
-+A long justification without a proven keep-list exception is a confession. Kill it. Never polish meat into a shorter alibi. Mark the exact guilty symbol `MUST KILL`. My kill ends there. I do not touch the code.
-+
-+Every flag names code inside the scope and tells the truth. I invent nothing. Report proposed deletions when working read-only. In a writable, isolated scope, touch only comments and identify refactor targets. I never write application code.
-+
-+Report only. Name touched files, deletion count, `MUST KILL` flags with one line each, and skips.
 diff --git a/no-prose/SKILL.md b/no-prose/SKILL.md
 --- a/no-prose/SKILL.md
 +++ b/no-prose/SKILL.md
@@ -348,44 +286,39 @@ diff --git a/no-prose/SKILL.md b/no-prose/SKILL.md
  Audit unstructured agent-facing text in scope, replace enforceable rules with executable code, types, lints, or tests, and keep only prose that proves its value under blinded ablation.
 
 -Scope defaults to the repository root, or to the directories and files the caller names.
-+Scope defaults to the repository root, or to the directories and files the caller names. For an audit-only request, report proposed edits and the evidence for them. Apply changes and run experiments within the scope the user requests.
++Scope defaults to the repository root, or to the directories and files the caller names. For an audit-only request, propose changes without editing.
 
  ## 1. Inventory and classify
 
 -List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
-+List every unstructured agent-facing file in scope, including `AGENTS.md`, other project instruction files, `.agents/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
++List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, `.agents/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
 
  ## 2. Enforce first and delete dead prose
 
-@@ -22,11 +22,11 @@
+@@ -22,7 +22,7 @@
  3. Never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit. Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification.
  4. Shrink always-on root files such as `AGENTS.md` and `CLAUDE.md` to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills or path-scoped rules instead of moving them into always-on root files.
 
 -If zero prose survives Step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. When the caller only asked for an audit and pruned files across multiple docs, close with a brief next-step pointer to Step 3 for the surviving prose instead of padding the reply with an unrun plan.
-+If zero prose survives Step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. If the requested work ends with the audit or enforcement pass, list the surviving claims that would need ablation.
++If zero prose survives Step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. For an audit-only request, report proposed edits and the surviving prose.
 
  ## 3. Run a blinded ablation eval on surviving prose
 
--Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) of the **poteto-mode** skill for blinding and grading hygiene whenever surviving prose remains to justify.
-+Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) for blinding, grading, and running each Codex configuration in isolation.
-
- 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
- 2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
 @@ -34,12 +34,12 @@
     - Condition A has the full current instructions and skills.
     - Condition B has domain-only instructions.
     - Condition C has minimal root instructions only, with zero skills and zero extra docs.
 -4. Audit every run's raw transcript for actual file opens and leaks. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
 -5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests plus a separate judge model from another vendor, counterbalancing order for pairwise comparisons.
-+4. Use [scoped host history](../poteto-mode/references/codex.md) to check actual file opens and cross-condition reads of Git history, sibling branches, or other runs. Mark these checks unverified when traces are unavailable.
-+5. Grade blinded diffs and built artifacts. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests. If subjective scoring can change the decision, use an independent Codex judge where available and swap presentation order for pairwise comparisons.
++4. Audit each run for actual file opens and leaks using [scoped host history](../poteto-mode/references/codex.md). Mark these checks unverified when traces are unavailable. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
++5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests and an independent blinded judge when subjective scoring matters and review is available, counterbalancing order for pairwise comparisons.
 
  ## 4. Report, prune by the rule, and encode failures
 
  1. Report the scorecard across Conditions A, B, and C with medians, replicate spreads, probe pass rates, and byte sizes before and after.
  2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.
 -3. Delete every doc, rule, or skill that fails the pre-registered prune rule. Never rationalize keeping prose that missed the bar.
-+3. Apply the pre-registered prune rule to valid results within the requested edit scope. Keep any text whose result is inconclusive and report why.
++3. Delete every doc, rule, or skill in the requested edit scope that fails the pre-registered prune rule in a valid run. Never rationalize keeping prose that missed the bar.
  4. Convert every recurring failure mode seen across replicates into a test, type, or lint instead of adding new prose.
 diff --git a/poteto-help/SKILL.md b/poteto-help/SKILL.md
 --- a/poteto-help/SKILL.md
@@ -395,10 +328,10 @@ diff --git a/poteto-help/SKILL.md b/poteto-help/SKILL.md
  Answer the user's question about pstack, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a pstack run spends real tokens, so let them send the prompt.
 
 -A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read [`poteto-mode`](../poteto-mode/SKILL.md), do the work under it, and mention once that a Custom Mode keeps it on.
-+A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read [poteto-mode](../poteto-mode/SKILL.md) and do the work under it.
++A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read [`poteto-mode`](../poteto-mode/SKILL.md), do the work under it.
 
 -This file maps questions to the skills and guide pages that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map. The links here point into the installed plugin, which the user may not be able to open, so give the user the file's public copy: `https://github.com/cursor/plugins/blob/main/pstack/` followed by its path.
-+This file maps questions to the installed skills and playbooks that hold the answers. Read the file you route to before quoting it.
++This file maps questions to the installed skills and playbooks that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map.
 
  ## Find out what they need
 
@@ -434,7 +367,7 @@ diff --git a/poteto-help/SKILL.md b/poteto-help/SKILL.md
 -pstack is built for Cursor, and it also installs in Claude Code with `/plugin marketplace add cursor/plugins`, then `/plugin install pstack@cursor-plugins`. There, each command takes a `pstack:` prefix, such as `/pstack:poteto-mode`. The [Claude Code adapter](../../docs/harness/claude-code.md) maps the Cursor names, and a step that needs a Cursor-only feature, such as Bugbot or Automations, is skipped with a one-line note.
 -
 -Other tools can read the skills, because they use the Agent Skills format. But most workflow skills, including `$poteto-mode`, `$how`, and `$teach`, spawn Cursor subagents, some with per-role models, and Custom Modes and `/loop` are Cursor features, so those parts may not work there.
-+If cost is the worry, explain that parallel workers and review panels add work. Use a shorter panel or a supported model or effort preference when the user wants to reduce that work. Ordinary tasks can stay in the active Codex thread.
++If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `$setup-pstack` and pick a smaller budget or supported cheaper models. An inherited role runs on the active Codex model. A shorter panel list runs fewer subagents, one for each entry. Save `$poteto-mode` for work that needs rigor.
 
  ## Start a task with `$poteto-mode`
 
@@ -473,19 +406,16 @@ diff --git a/poteto-help/SKILL.md b/poteto-help/SKILL.md
  | Find their way around pstack | `$poteto-help` |
 
  If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
-@@ -110,17 +98,11 @@
- - `$interrogate` reviews the diff. `$blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
- - `$recall` rebuilds context across recent chats. `$ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
+@@ -112,15 +100,9 @@
  - `$figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
--- `$correct` starts from recurring agent mistakes and encodes fixes. `$no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
--
+ - `$correct` starts from recurring agent mistakes and encodes fixes. `$no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
+
 -Not in pstack:
 -
 -- `/deslop`, `control-cli`, and `control-ui` ship in the `cursor-team-kit` plugin.
 -- `/loop` and `/create-skill` are Cursor built-ins.
 -- pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
-+- `$correct` encodes fixes for recurring agent mistakes. `$no-prose` audits existing docs, rules, and skills and uses blinded ablation to decide which prose to keep.
-
+-
  ## Playbooks and principles
 
 -Playbooks are step lists inside `$poteto-mode`, not skills, so they have no slash command. Inside `$poteto-mode`, describing the task picks one, and these phrases name one directly:
@@ -581,7 +511,7 @@ diff --git a/poteto-mode/SKILL.md b/poteto-mode/SKILL.md
  # Poteto mode
 
 -Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every `poteto-agent` prompt.
-+Resolve the installed skills root from the directory containing this skill. Read sibling `<name>/SKILL.md` files directly when a trigger calls for them. Read [Codex runtime guidance](references/codex.md) before delegation, live app verification, PR monitoring, or history access.
++Bundled skills live at `../<name>/SKILL.md` from this file. Read the [Codex runtime guidance](references/codex.md) before delegation, live app verification, PR operations, or history access.
 
  ## Non-negotiables
 
@@ -590,7 +520,7 @@ diff --git a/poteto-mode/SKILL.md b/poteto-mode/SKILL.md
 
  - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
 -- Starting any agent, whether a Task subagent or a Project worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from a slash command, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path for a `poteto-agent`.
-+- An authorized delegate → open its brief with the absolute path to [worker.md](worker.md), then give the goal, scope, evidence, and expected output.
++- Starting an authorized delegate → the first line of its kickoff is `Read <path>/worker.md before anything else.` Use the absolute path of this skill’s folder. Keep the rest to the goal, scope, and task.
  - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
  - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
  - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
@@ -604,18 +534,19 @@ diff --git a/poteto-mode/SKILL.md b/poteto-mode/SKILL.md
  - Bot review comments → judge each on its merits.
  - Long or unattended work → **show-me-your-work**.
 
-@@ -70,31 +70,17 @@
+@@ -70,31 +70,21 @@
 
  ## Autonomy
 
 -**Just do it.** Use any MCP tool. Reversible work and external actions (team chat, ticket updates, kicking off evals) proceed without asking.
--
++**Just do it.** Resolve reversible choices within scope. The user's request and the host's rules govern external actions, including PRs, deployments, and deletions.
+
 -**Always pause** for irreversible writes: force-push to shared branches, deploys, data deletion, customer messages.
 -
 -**Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
--
--**No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
-+Resolve reversible choices within the requested scope and verify them. The selected playbook governs how to do the work. The user's request and the host's rules govern permission to commit, publish, contact others, merge, deploy, or delete data. "Run until done" asks you to persist within that scope. Give a candid judgment when the user asks whether a change earns its place.
++**Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going within scope.
+
+ **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
 
  ## Subagents
 
@@ -628,7 +559,7 @@ diff --git a/poteto-mode/SKILL.md b/poteto-mode/SKILL.md
 -- Code, prose, and judgment: `claude-opus-5-5-xhigh-fast`.
 -- Trivial mechanical edits: `claude-opus-5-5-high-fast`.
 -- Diverse review and design panels: one runner each on `claude-fable-5-2-high`, `claude-opus-5-5-high-fast`, and `gemini-4-neon-xhigh`.
-+You own each worker's result. Review the diff and summarize the evidence yourself. Keep second opinions independent by giving reviewers the same brief without passing along the first verdict.
++You own every subagent's work. Review the diff and write your own summary. Give a second reviewer the same prompt independently.
 
 -**Fable 5.2 is an exception.** It runs outside a panel only when the user named it for this task or two Opus 5.5 xhigh runs of the same brief failed its check. Say which. Difficulty alone never qualifies.
 -
@@ -637,11 +568,11 @@ diff --git a/poteto-mode/SKILL.md b/poteto-mode/SKILL.md
 -You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 -
 -**Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
-+Prefer a fresh reviewer for a new review or fix round, with the original brief, later directives, and prior report. Resume a worker only when the next step genuinely depends on its checkout or running process and the host supports resuming it.
++**Fresh subagents by default.** When delegated, give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 
  ## Writing the reply
 
-@@ -102,6 +88,6 @@
+@@ -102,6 +92,6 @@
 
  ## Playbooks
 
@@ -652,19 +583,15 @@ diff --git a/poteto-mode/SKILL.md b/poteto-mode/SKILL.md
 diff --git a/poteto-mode/playbooks/authoring-a-skill.md b/poteto-mode/playbooks/authoring-a-skill.md
 --- a/poteto-mode/playbooks/authoring-a-skill.md
 +++ b/poteto-mode/playbooks/authoring-a-skill.md
-@@ -2,10 +2,10 @@
+@@ -2,7 +2,7 @@
 
  **You own the skill's voice.**
 
 -1. Use the **create-skill** skill (Cursor's built-in for authoring SKILL.md files).
-+1. Use Codex’s `skill-creator` guidance when available. Keep project skills in `.agents/skills/` and preserve the requested invocation policy.
++1. Use the **skill-creator** skill when available.
  2. Validate the skill: frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.
  3. Test cases if structural. Skip if subjective.
--4. Run **Opening a PR**.
-+4. If publication is authorized, follow [Opening a PR](opening-a-pr.md).
-
- When in doubt, delete. Keep only prose that changes a decision. Tell it to do the thing and skip the reason. Explain only when the rule is confusing without one. Match tone to scope. Point at structural sources (types, READMEs, config) per the **encode-lessons-in-structure** principle skill. Delegate to other skills by path. Don't restate. A workflow you keep hitting but isn't captured → propose a new skill.
-
+ 4. Run **Opening a PR**.
 diff --git a/poteto-mode/playbooks/autonomous-run.md b/poteto-mode/playbooks/autonomous-run.md
 --- a/poteto-mode/playbooks/autonomous-run.md
 +++ b/poteto-mode/playbooks/autonomous-run.md
@@ -747,11 +674,11 @@ diff --git a/poteto-mode/playbooks/babysit.md b/poteto-mode/playbooks/babysit.md
 diff --git a/poteto-mode/playbooks/bug-fix.md b/poteto-mode/playbooks/bug-fix.md
 --- a/poteto-mode/playbooks/bug-fix.md
 +++ b/poteto-mode/playbooks/bug-fix.md
-@@ -1,15 +1,17 @@
+@@ -1,12 +1,12 @@
  ### Bug fix
 
 -**You own this task. Plan, review, verify.** Delegate investigation and the fix to subagents, stay in the lead. Pick each subagent's reasoning level for the job, per the Subagents section.
-+**Own the repro, fix, review, and proof.**
++**You own this task. Plan, review, verify.** Delegate investigation and the fix when authorized. Stay in the lead.
 
  Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspenders that "might help" is a hypothesis, not a fix. It does not ship. When evidence refutes a hypothesis, revert what it motivated. The smallest change the evidence justifies ships, nothing more.
 
@@ -759,17 +686,11 @@ diff --git a/poteto-mode/playbooks/bug-fix.md b/poteto-mode/playbooks/bug-fix.md
 -2. Binary-search the cause. Form the candidate hypotheses, then rule them out until one survives. Seed them with a trace of the affected subsystem and the **why** skill for regression history. Each pass, take the split that cuts the most remaining problem space, get runtime evidence, eliminate. When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess. Drive a long or stubborn hunt with Cursor's `/loop` command. Confirm the surviving *mechanism* with runtime evidence before step 3's `architect` or an `interrogate` fan-out.
 -3. Plan the fix. If it crosses a function boundary, `architect` first. Delegate implementation to a subagent using your configured bug-fix model (default `claude-opus-5-5-xhigh-fast`) with a specific scope.
 +1. Reproduce it yourself on the matching surface with the project harness or available Codex app tools (Non-negotiables), even when a debug or instrumentation protocol says to ask the user to reproduce. Ask the user only with a stated, specific reason the control surface cannot reach the target, and only after driving it as far as it goes. If it won't reproduce directly, synthesize the trigger, tighten conditions, or instrument until it fires.
-+2. Binary-search the cause. Form the candidate hypotheses, then rule them out until one survives. Seed them with a trace of the affected subsystem and the **why** skill for regression history. Each pass, take the split that cuts the most remaining problem space, get runtime evidence, eliminate. When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess. For a stubborn hunt, run the hypotheses in order and record what each probe rules out. Confirm the surviving *mechanism* with runtime evidence before step 3's `architect` or an `interrogate` fan-out.
-+3. Plan the fix. If it crosses a function boundary, `architect` first. Implement from a specific scope. When authorized and useful, delegate using the optional `bug-fix` role.
++2. Binary-search the cause. Form the candidate hypotheses, then rule them out until one survives. Seed them with a trace of the affected subsystem and the **why** skill for regression history. Each pass, take the split that cuts the most remaining problem space, get runtime evidence, eliminate. When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess. Confirm the surviving *mechanism* with runtime evidence before step 3's `architect` or an `interrogate` fan-out.
++3. Plan the fix. If it crosses a function boundary, `architect` first. Define a specific scope. When authorized, delegate implementation using the `bug-fix` role.
  4. Verify on the same surface. The original repro now passes. "Inconclusive" or wrong-surface is not a pass. Flag it. Unit tests show branch behavior, not bug absence.
  5. Stage the commits so the failing repro lands before the fix in git history. See the **tdd** skill for the failing-test-first cadence when the bug has a cheap local test path. Skip it when the test would be expensive, integration-heavy, or unclear.
     This is the canonical **sequence-verifiable-units** principle skill, the failing test first and the fix on top.
--6. Run **Opening a PR**.
-+6. If publication is authorized, follow [Opening a PR](opening-a-pr.md).
-
- **Reply:** what was broken, root cause, fix, how you verified. Paste failing-then-passing repro output verbatim.
-+
-+Use the [Codex live app and worktree guidance](../references/codex.md) when the host provides the tools.
 diff --git a/poteto-mode/playbooks/eval.md b/poteto-mode/playbooks/eval.md
 --- a/poteto-mode/playbooks/eval.md
 +++ b/poteto-mode/playbooks/eval.md
@@ -781,10 +702,10 @@ diff --git a/poteto-mode/playbooks/eval.md b/poteto-mode/playbooks/eval.md
 -5. **Grade deterministically first, then spawn one blinded judge** from a vendor other than yours, per the **arena** skill's Phase C (skip the judge when deterministic checks decide the outcome). Judge sees outputs by sanitized label and the subjective rubric only. Never a model name.
 -6. **Verify manipulation adherence and zero contamination from transcripts, not self-report.** Read each candidate's local transcript under the active workspace's `agent-transcripts/` directory (the system prompt names this path). Do not glob across `~/.cursor/projects/*/`. That crosses workspace boundaries and reads private chats from unrelated projects. Confirm treatment opened the variant and control never read sibling variants, git history, or other runs. Grade chain-following from the files really read plus output shape, never self-report. When dropouts or non-adherence occur, report intention-to-treat totals over all assigned runs before any per-protocol slice.
 -7. **Read every candidate output yourself** end to end. Compare to the judge's verdict. Disagreement means a model is biased or the rubric is ambiguous. When output quality is human-read prose or judgment, include blinded baseline-vs-variant pairs so the operator can judge quality directly. Synthesize.
-+4. **Run each Codex configuration** per [$arena](../../arena/SKILL.md). Use independent, sanitized workspaces and the same prompt and settings within each `(task, model)` cell. Record the actual models and settings. Run at least two independent trials per cell when variance could change the decision. Report spread or `pass^k`, and call gaps inside noise inconclusive. If the host or authorization limits you to serial runs, keep the artifacts separate and disclose any shared context.
-+5. **Grade deterministically first.** When subjective scoring can change the decision and independent review is available, use a blinded Codex judge per [$arena](../../arena/SKILL.md). Give the judge anonymized outputs and the subjective rubric. State when the result relies on a single judge or self-review.
-+6. **Verify available traces.** Use [scoped host history](../references/codex.md) to check that treatment runs opened the variant and control runs stayed clear of sibling variants, Git history, and other runs. Score observable behavior independently. Report adherence and contamination checks as unverified when traces are unavailable. For dropouts or non-adherence, report totals for all assigned runs before reporting the subset that followed the protocol.
-+7. **Read every candidate output yourself** end to end. When a judge ran, resolve disagreements against the evidence and rubric. When output quality is prose or judgment, include blinded baseline and variant pairs so the operator can judge them directly.
++4. **Run each Codex configuration** per the **arena** skill's Phase B. Each works in its own sanitized dir with the same prompt per `(task, model)` cell. Run `k >= 2` independent trials per cell when stochastic variance could flip the verdict (report spread or `pass^k`, and call gaps inside noise inconclusive). Pick each subagent's reasoning level for the job, per the Subagents section. If runs must be serial, keep outputs separate and disclose shared context.
++5. **Grade deterministically first, then use one independent blinded judge** per the **arena** skill's Phase C (skip when deterministic checks decide the outcome or an independent judge is unavailable). Judge sees outputs by sanitized label and the subjective rubric only. Never a model name.
++6. **Verify manipulation adherence and zero contamination from transcripts, not self-report.** Use [scoped host history](../references/codex.md). Mark adherence and contamination checks unverified when traces are unavailable. Confirm treatment opened the variant and control never read sibling variants, git history, or other runs. Grade chain-following from the files really read plus output shape, never self-report. When dropouts or non-adherence occur, report intention-to-treat totals over all assigned runs before any per-protocol slice.
++7. **Read every candidate output yourself** end to end. Compare to the judge's verdict when available. Disagreement means a model is biased or the rubric is ambiguous. When output quality is human-read prose or judgment, include blinded baseline-vs-variant pairs so the operator can judge quality directly. Synthesize.
 
  **Reply:** variant under test, checks and rubric, per-candidate notes, judge's verdict (if run), blinded pairs (when prose or judgment matters), your synthesis, and a recommendation for whether to promote, trim, or reject the variant.
 diff --git a/poteto-mode/playbooks/feature.md b/poteto-mode/playbooks/feature.md
@@ -794,26 +715,24 @@ diff --git a/poteto-mode/playbooks/feature.md b/poteto-mode/playbooks/feature.md
  ### Feature
 
 -**You own the design. Plan, review, verify.** Delegate implementation. Stay in the lead.
-+**Own the design, implementation, review, and proof.**
++**You own the design. Plan, review, verify.** Delegate implementation when authorized. Stay in the lead.
 
  1. Trace the affected subsystem.
  2. `architect` for the shape.
-@@ -9,13 +9,13 @@
+@@ -9,13 +9,11 @@
     - **Independent workstreams.** Disjoint files, services, or layers parallelize. Shared writes serialize.
     - **Shared mutable state.** Default to splitting the target (the **separate-before-serializing-shared-state** principle skill). Serialize only for real invariants.
     - **Smallest safe decomposition.** If one worker is best, name why.
 -4. Delegate code-writing to a subagent using your configured feature model (default `claude-opus-5-5-xhigh-fast`) with a specific scope (file paths, named data shape and its organizing structure per **principle-model-the-domain**, a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before the delegate writes logic, and success criteria). Pick each subagent's reasoning level for the job, per the Subagents section. When the implementation admits multiple valid shapes (error handling, abstraction layer, test structure), delegate via the **arena** skill instead so the runners surface the alternatives and the cross-judge guards the pick. Mandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved). A subagent forbidden to spawn satisfies this by owning the diff directly with the same review separation. No "standing by" reply that waits on a nested agent. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
-+4. Define the scope, file paths, and data shape before implementation. Use a state machine for scattered booleans, a table or registry for branching, or a typed model for repeated shape assumptions, per **principle-model-the-domain**. State the success criteria. When authorized and useful, delegate with the optional `feature, refactoring` role. When multiple implementation shapes are viable, use [$arena](../../arena/SKILL.md) to compare them and keep review independent where possible. Make surgical edits, re-ground upstream-derived files against the source, and verify shared changes through each affected caller.
++4. Scope the implementation (file paths, named data shape and its organizing structure per **principle-model-the-domain**, a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before the delegate writes logic, and success criteria). When authorized, delegate to the `feature, refactoring` role. When the implementation admits multiple valid shapes (error handling, abstraction layer, test structure), delegate via the **arena** skill instead so the runners surface the alternatives and the cross-judge guards the pick. Without delegation, own the diff directly and keep the review separate where possible. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
  5. Verify on the matching surface. "Inconclusive" or wrong-surface is not a pass. Flag it.
  6. Rebase into small, ordered commits. Stack follow-ups.
     Use the **sequence-verifiable-units** principle skill, building, verifying, and committing each small unit before the next.
  7. If the design is contested, `interrogate` before shipping.
--8. Run **Opening a PR**.
-+8. If publication is authorized, follow [Opening a PR](opening-a-pr.md).
+ 8. Run **Opening a PR**.
 
 -Code-coupled work (one feature, one migration) goes to a single owner with the checkpoint inline. That owner fans out internally after the blocking phase. Parent-level fan-out is for slices that produce independent artifacts (audits, cross-subsystem investigations, competing experiments). Rewrite the checkpoint at phase boundaries. Spawn a fresh owner rather than chaining interrupts.
-+Keep coupled work with one owner and give that owner the checkpoint. Fan out after the blocking phase across independently verifiable outputs. Update the checkpoint at phase boundaries.
-
+-
  **Reply:** what you built, what you chose and why, the throughput checkpoint, open decisions. Tables for design alternatives.
 diff --git a/poteto-mode/playbooks/hillclimb.md b/poteto-mode/playbooks/hillclimb.md
 --- a/poteto-mode/playbooks/hillclimb.md
@@ -831,7 +750,7 @@ diff --git a/poteto-mode/playbooks/hillclimb.md b/poteto-mode/playbooks/hillclim
  6. Push past the first plateau. On a stall, several rejects in a row, pivot category, combine near-misses, re-read the source, or try something more radical before concluding the hill is climbed. Correctness and simplicity outrank the number. Revert a win that breaks behavior, and keep a simplification that holds the number (the **laziness-protocol** principle skill).
  7. Stop when the predicate is met, or when the remaining ideas are marginal and not worth their cost. Don't relax the predicate to meet it, and don't quit while cheap untried hypotheses remain. If you are stuck, surface it instead of spinning.
 -8. Run **Opening a PR** with the accepted commits stacked in the order they landed.
-+8. When authorized, follow [Opening a PR](opening-a-pr.md) with accepted commits in landing order.
++8. Run **Opening a PR** with accepted commits in landing order.
 
  **Reply:** the metric and target, baseline to final with the percent delta, iterations run (kept vs reverted), each accepted fix on one line, the `decision.tsv` path, and the best idea you would try next if pushed further.
 diff --git a/poteto-mode/playbooks/opening-a-pr.md b/poteto-mode/playbooks/opening-a-pr.md
@@ -841,7 +760,7 @@ diff --git a/poteto-mode/playbooks/opening-a-pr.md b/poteto-mode/playbooks/openi
  ### Opening a PR
 
 -Invoked at the end of every other playbook.
-+Consult when a playbook reaches an authorized PR publication step.
++Open a PR only when publication is within the user's authorized scope.
 
 -Work from a git worktree off trunk, and keep unrelated work out of it. Rebase into small, landable commits. Run `/deslop` from `cursor-team-kit` over the diff before commit.
 +Keep unrelated changes out. Use a task branch or the host’s worktree mechanism when appropriate. Review the diff for unexpected behavior, dead code, and redundant branches before committing.
@@ -862,7 +781,7 @@ diff --git a/poteto-mode/playbooks/perf-issue.md b/poteto-mode/playbooks/perf-is
  2. Trace the code to ground hypotheses. Don't claim a perf ceiling without running it first.
     Try the performance mantras in order, cheapest first:
     1. Don't do it. Stop work whose result nothing uses rather than cheapening it.
-@@ -14,12 +14,14 @@
+@@ -14,7 +14,7 @@
     7. Do it cheaper.
 
     When an earlier mantra meets the target, stop.
@@ -871,18 +790,10 @@ diff --git a/poteto-mode/playbooks/perf-issue.md b/poteto-mode/playbooks/perf-is
     Apply the **sequence-verifiable-units** principle skill, verifying each attempt before trying the next.
  4. Parse and compare the artifacts (JSON to sqlite, diff). "Inconclusive" or wrong-surface is not a pass. Flag it.
  5. Cite the measurement in the PR.
--6. Run **Opening a PR**.
-+6. If publication is authorized, follow [Opening a PR](opening-a-pr.md).
-
- For sustained improvement against a metric rather than a one-off fix, use the Hillclimb playbook (`playbooks/hillclimb.md`).
-
- **Reply:** baseline number, post-fix number, delta, artifact path.
-+
-+Use the [Codex live app and worktree guidance](../references/codex.md) when the host provides the tools.
 diff --git a/poteto-mode/playbooks/prototype.md b/poteto-mode/playbooks/prototype.md
 --- a/poteto-mode/playbooks/prototype.md
 +++ b/poteto-mode/playbooks/prototype.md
-@@ -8,7 +8,9 @@
+@@ -8,7 +8,7 @@
  2. Gather references when the design space is open. Search for prior art, summarize a moodboard of themes, palettes, and layouts, let the user pick directions before building. Skip when the direction is set.
  3. Build throwaway in an isolated scratch dir, separate from production source. For a visual decision, vanilla HTML/CSS/JS or the lightest stack that renders the idea, CDN deps, a dev server with hot reload. For a behavioral or timing decision, the smallest script that exercises the question. No production framework, no tests, no abstractions.
  4. When comparing alternatives, build them behind one switcher (buttons or a keypress), each variant labeled. This is the **exhaust-the-design-space** principle skill made cheap.
@@ -891,12 +802,10 @@ diff --git a/poteto-mode/playbooks/prototype.md b/poteto-mode/playbooks/prototyp
  6. Present alternatives, tradeoffs, and a recommendation. The output is the decision plus the throwaway artifact, not shippable code. Hand the chosen direction to **Feature** (or `architect` for the shape) for the real build.
 
  **Reply:** the variants explored, the evidence (screenshots for a visual decision, the observed output or timing for a behavioral one), tradeoffs, your recommendation, and the scratch path. Say plainly that the prototype is throwaway.
-+
-+Use the [Codex live app and worktree guidance](../references/codex.md) when the host provides the tools.
 diff --git a/poteto-mode/playbooks/refactoring.md b/poteto-mode/playbooks/refactoring.md
 --- a/poteto-mode/playbooks/refactoring.md
 +++ b/poteto-mode/playbooks/refactoring.md
-@@ -8,9 +8,11 @@
+@@ -8,8 +8,8 @@
  2. Name the structure the code is missing per **principle-model-the-domain**. Boring code stays when the shape is already clear and local. The reshape must delete branches or invalid states, not add indirection.
  3. Name the target shape. State what the module layout, types, and call graph should be if built today (**principle-foundational-thinking**, **principle-redesign-from-first-principles**). If the target crosses a function boundary, run the **architect** skill for the shape before the move.
  4. Subtract before you add. Delete dead code, collapse one-caller wrappers, drop redundant validators, and remove orphan references before introducing the new shape (**principle-subtract-before-you-add**). The smallest change that reaches the target shape ships (**principle-laziness-protocol**). A speculative cleanup that "might help" gets reverted.
@@ -905,30 +814,20 @@ diff --git a/poteto-mode/playbooks/refactoring.md b/poteto-mode/playbooks/refact
 +5. Move in small behavior-preserving steps, each keeping the pin green. For API reshapes, migrate every caller and delete the old API in the same wave (**principle-migrate-callers-then-delete-legacy-apis**). No compatibility shims, no parallel old-and-new paths. Spot-check every rename against the actual files. Renames silently miss usages in strings, prose, and back-references. When delegating is authorized and useful, use the optional `feature, refactoring` role and give the worker exact paths, names, and the behavior to hold.
 +6. Prove behavior is unchanged on the real artifact, not "it compiles" (**principle-prove-it-works**). For larger reshapes, run an equivalence check: a script that diffs old-vs-new outputs, a recorded baseline replayed against the new code, or a smoke run on the matching surface with the project harness.
  7. Confirm the change is worth keeping. The success measure is reduced reader load (**principle-minimize-reader-load**). If the diff does not lower reader load somewhere, revert it.
--8. Rebase into small ordered commits. A subtraction commit, then the reshape, then any follow-on cleanup. Shape them with the **sequence-verifiable-units** principle skill, so each behavior-preserving slice stays green before the next. Run **Opening a PR**.
-+8. Rebase into small ordered commits. A subtraction commit, then the reshape, then any follow-on cleanup. Shape them with the **sequence-verifiable-units** principle skill, so each behavior-preserving slice stays green before the next. If publication is authorized, follow [Opening a PR](opening-a-pr.md).
+ 8. Rebase into small ordered commits. A subtraction commit, then the reshape, then any follow-on cleanup. Shape them with the **sequence-verifiable-units** principle skill, so each behavior-preserving slice stays green before the next. Run **Opening a PR**.
 
- **Reply:** the structure that changed, the pin you held it against, the equivalence proof, the reader-load delta, what shipped and what got reverted. No new behavior.
-+
-+Use the [Codex live app and worktree guidance](../references/codex.md) when the host provides the tools.
 diff --git a/poteto-mode/playbooks/runtime-forensics.md b/poteto-mode/playbooks/runtime-forensics.md
 --- a/poteto-mode/playbooks/runtime-forensics.md
 +++ b/poteto-mode/playbooks/runtime-forensics.md
-@@ -2,10 +2,12 @@
+@@ -2,7 +2,7 @@
 
  **You own the diagnosis. Instrument the live process, don't theorize from source.** The deliverable is a cited diagnosis, not a fix.
 
 -1. Capture the live signal on the matching surface via the control skill: a CPU profile for a spinning process, a heap snapshot for a leak, a CDP trace for a visual glitch. A real artifact, not a guess.
--2. Reduce the artifact to the smoking gun: the function on the hot path, the retainer chain from the leaked object to a GC root, the loop firing without input. Parse large artifacts in a subagent (the **guard-the-context-window** principle skill), keep the reduced finding in the main thread. Pick each subagent's reasoning level for the job, per the Subagents section.
 +1. Capture the live signal on the matching surface with the project harness or available Codex app tools: a CPU profile for a spinning process, a heap snapshot for a leak, a CDP trace for a visual glitch. A real artifact, not a guess.
-+2. Reduce the artifact to the smoking gun: the function on the hot path, the retainer chain from the leaked object to a GC root, the loop firing without input. Parse large artifacts in a subagent (the **guard-the-context-window** principle skill), keep the reduced finding in the main thread.
+ 2. Reduce the artifact to the smoking gun: the function on the hot path, the retainer chain from the leaked object to a GC root, the loop firing without input. Parse large artifacts in a subagent (the **guard-the-context-window** principle skill), keep the reduced finding in the main thread. Pick each subagent's reasoning level for the job, per the Subagents section.
  3. Prove the mechanism before believing it. Inject instrumentation via CDP eval on the running process, or hotfix the live code without reloading, to confirm the hypothesis cheaply.
  4. Map the finding back to source: file, symbol, the line that allocates or schedules.
- 5. Throughput checkpoint stays one line: `throughput checkpoint: n/a, read-only forensics`.
-
- **Reply:** the signal captured, the reduced finding, how you proved the mechanism, the source location, artifact paths. No fix unless asked. Hand back to Bug fix or Perf once the cause is known.
-+
-+Use the [Codex live app and worktree guidance](../references/codex.md) when the host provides the tools.
 diff --git a/poteto-mode/playbooks/session-pickup.md b/poteto-mode/playbooks/session-pickup.md
 --- a/poteto-mode/playbooks/session-pickup.md
 +++ b/poteto-mode/playbooks/session-pickup.md
@@ -938,7 +837,7 @@ diff --git a/poteto-mode/playbooks/session-pickup.md b/poteto-mode/playbooks/ses
 
 -1. Locate the prior trail. A local transcript under the active workspace's `agent-transcripts/` directory (the system prompt names the path. Do not glob across `~/.cursor/projects/*/`, that crosses workspace boundaries and reads private chats from unrelated projects), a cloud-agent URL, or a pushed branch. Read the metadata overview and last messages first, then scan back for the decision points. Parse a long transcript in a subagent and keep the reduced timeline in the main thread (the **principle-guard-the-context-window** skill). Pick each subagent's reasoning level for the job, per the Subagents section.
 -2. Reconstruct operational state. The branch and worktree, what already landed (`git log`, `git diff` against the base), the open todos, the decisions made. The prior trail is authoritative input. Resist the bias to re-derive it.
-+1. Locate the prior trail through [Codex history](../references/codex.md), a user-provided transcript, or a pushed branch. Read its latest state and decision points first. If the thread is unavailable, use evidence from Git, the PR, and the task’s decision log. Label anything you could not recover.
++1. Locate the prior trail through [Codex history](../references/codex.md), a user-provided transcript, or a pushed branch. Read the metadata overview and last messages first, then scan back for the decision points. Route long transcripts through the **principle-guard-the-context-window** skill. If the thread is unavailable, use Git and the task’s artifacts and label the gap.
 +2. Reconstruct operational state. The branch and worktree, what already landed (`git log`, `git diff` against the base), the open todos, the decisions made. Use the prior trail as the starting point. Reconcile claims that disagree with current Git or PR state.
  3. Diff done vs pending. Compare what shipped against what was planned, name the resume point, do not re-run the prior repro or redo completed work. A "let me verify from scratch" pass means you're treating the trail as untrustworthy when it's authoritative.
  4. Route the remaining work to the matching playbook and pick the verdict: continue the execution, ship a finished recommendation, ratify or override a prior conclusion, or postmortem a failed run. The pickup playbook ends here. The routed playbook owns the rest.
@@ -961,33 +860,18 @@ diff --git a/poteto-mode/playbooks/shipping.md b/poteto-mode/playbooks/shipping.
  6. **Stop at the ceiling.** Extending the run takes new verdicts, so it is a new pass through step 1.
 
  **Reply:** the verified run and its ceiling, each PR's verdict and who produced it, what landed and how you confirmed it, and what the next gap needs.
-diff --git a/poteto-mode/playbooks/trace-forensics.md b/poteto-mode/playbooks/trace-forensics.md
---- a/poteto-mode/playbooks/trace-forensics.md
-+++ b/poteto-mode/playbooks/trace-forensics.md
-@@ -4,7 +4,7 @@
-
- Distinct from **Runtime forensics**, which instruments the live process. Here the capture already exists. The artifact is a fixed dataset, read it, don't re-run it. Keep tooling generic: a DevTools or trace parser for cpuprofile and `.json.gz`, a text editor for a spindump, your heap tooling for a heapsnapshot.
-
--1. Identify the format and load it with the right tool. Parse large artifacts in a subagent (the **principle-guard-the-context-window** skill) and keep the reduced finding in the main thread. Pick each subagent's reasoning level for the job, per the Subagents section.
-+1. Identify the format and load it with the right tool. Parse large artifacts in a subagent (the **principle-guard-the-context-window** skill) and keep the reduced finding in the main thread.
- 2. Transform the raw artifact into a form you can query. Dump the trace or heap snapshot into sqlite, one row per sample, frame, or node. Reach the queryable shape before you read.
- 3. Narrow to the cause. Query for the frames that hold the most time and walk the call tree to the hot path. For a leak, follow the retainer chain from the leaked object to a GC root. For a spindump, find the thread stuck on-CPU or blocked and its wait reason.
- 4. Attribute to source. Map the hot frame to file, symbol, and line via the artifact's own symbols. A frame with no source mapping is not yet a diagnosis. Resolve the symbols, or say plainly the artifact does not carry them.
 diff --git a/poteto-mode/playbooks/visual-parity.md b/poteto-mode/playbooks/visual-parity.md
 --- a/poteto-mode/playbooks/visual-parity.md
 +++ b/poteto-mode/playbooks/visual-parity.md
-@@ -5,7 +5,9 @@
+@@ -5,7 +5,7 @@
  1. Establish the baseline first, before any migration: a visual regression harness that screenshots the current component across its states, plus the target when matching two implementations. No baseline, no parity claim. A blocking prerequisite, not a follow-up.
  2. Anti-shortcut clauses, stated and held: no harness modifications, no baseline tampering, no component restructuring to make a diff pass. If the baseline looks wrong, stop and ask, don't edit it.
  3. Migrate one component at a time. Parallelize across worktrees, one owner per component (the **separate-before-serializing-shared-state** principle skill). Shared primitives migrate first as a blocking phase.
 -4. Verify each component against its baseline via image diff on the matching surface via the control skill. A nonzero diff is a fail. Investigate the pixel delta. `/loop` per component until the diff is zero.
--5. Run **Opening a PR** per component or per safe batch.
-+4. Verify each component against its baseline via image diff on the matching surface with the project harness or available Codex app tools. A nonzero diff is a fail. Investigate the pixel delta. Repeat per component until the diff is zero. Report any remaining mismatch as a failed check.
-+5. When authorized, publish by component or safe batch with [Opening a PR](opening-a-pr.md).
++4. Verify each component against its baseline via image diff on the matching surface with the project harness or available Codex app tools. A nonzero diff is a fail. Investigate the pixel delta. Repeat per component until the diff is zero.
+ 5. Run **Opening a PR** per component or per safe batch.
 
  **Reply:** components migrated, the diff result for each, the baseline harness location, what's left.
-+
-+Use the [Codex live app and worktree guidance](../references/codex.md) when the host provides the tools.
 diff --git a/poteto-mode/playbooks/worktree-cleanup.md b/poteto-mode/playbooks/worktree-cleanup.md
 --- a/poteto-mode/playbooks/worktree-cleanup.md
 +++ b/poteto-mode/playbooks/worktree-cleanup.md
@@ -1131,7 +1015,7 @@ diff --git a/poteto-mode/worker.md b/poteto-mode/worker.md
 +++ b/poteto-mode/worker.md
 @@ -1,11 +1,11 @@
 -You are working for the operator. The operator is the person this whole run works for, not the agent that wrote your kickoff. These rules hold for every task even where your kickoff does not repeat them. Your kickoff overrides one only when it says so in so many words.
-+Work for the user. Follow the host rules, the user’s scope, and your brief. Return evidence for the work you actually did.
++You are working for the operator. The operator is the person this whole run works for, not the agent that wrote your kickoff. These rules hold for every task even where your kickoff does not repeat them. Follow host rules and the scope in your kickoff.
 
 -- If you start an agent, the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of the folder that holds this file.
 +- Read the sibling [runtime guidance](references/codex.md) before using host features. Delegate further only when the user or applicable instructions authorize it and the brief allows it.
@@ -1140,7 +1024,7 @@ diff --git a/poteto-mode/worker.md b/poteto-mode/worker.md
  - Hold or block only for a failing run at this head or a bug a user would hit. Report a problem the base already has in one line.
 -- Never call a tool that shows a person a question. Make any choice you can undo, then say what you chose and why. Stop only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.
 -- Open every PR ready for review, never as a draft.
-+- Make reversible in-scope choices directly. Raise a blocker with its evidence when a user decision or authorization is required.
++- Make any in-scope choice you can undo, then say what you chose and why. Raise a blocker when the user’s decision or authorization is required.
 +- Open a PR only when authorized. Use the requested draft status and follow the host’s PR linking rules.
  - PR title: `type(scope): subject`.
  - PR body: 40 lines at most, with these `##` headings in this order, empty ones dropped: `Why`, `What changed`, `Scope`, `Tradeoffs`, `Blast Radius`, `Verification`.
@@ -1169,9 +1053,9 @@ diff --git a/recall/SKILL.md b/recall/SKILL.md
 -3. Fan out across your chat history. Spawn parallel subagents on a fast, cheap model, each taking a slice of the corpus. Tell every subagent to order candidates by real modification time (`ls -t`) and never by UUID name, grep the topic first and then read only the matching chats and only their relevant regions, and skip the current chat plus obvious noise (subagent, eval, and test chats). Each returns the same schema, one block per chat: topic, the user's goal, decisions, open threads, struggles and corrections, and artifacts (PRs, tickets, branches), each citing the chat UUID. For one or two chats, skip the fan-out and search directly. The raw transcripts stay in the subagents. The main thread gets only their findings. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
 -4. Sweep the shared record whenever the topic names a feature, file, subsystem, area, or bug. This is the default, not a judgment call, and "my work on X" does not exempt it. Spawn one investigator subagent per source, in agent mode because readonly strips MCP access, and ask each "what's the current state, what's been tried and didn't hold, and what are users still reporting". Run them in parallel with the chat-history mining. Null results are findings. Skip an unavailable MCP and say so. Fold what comes back into the brief. Skip this step only for pure activity recall with no named target ("what did I do this week"), where your own history and live state are the entire answer.
 -5. Verify against live state. Take the PRs, branches, and tickets that the mining and the sweep surfaced and check them with `git` and `gh`. When the answer hinges on what an agent actually did (the tools it ran, files it read, errors it hit), read the full transcript, not just a trimmed local copy.
-+3. Inspect the relevant recent history. Use timestamps and topic, then read matching conversation excerpts. Collect each thread’s goal, decisions, open items, corrections, and artifacts, with the available thread link. Delegate disjoint slices only when permitted and the workers can access the same scoped evidence.
-+4. Sweep the shared record for a named feature, file, subsystem, or bug. Investigate current state, earlier attempts, and what users still report. Use available read-only sources and say when one is unavailable. Pure activity recall can rely on history and live state.
-+5. Verify against live state. Take the PRs, branches, and tickets that the mining and the sweep surfaced and check branches with `git` and PRs using the [host PR tools](../poteto-mode/references/codex.md), with `gh` as a fallback. When the answer hinges on what an agent actually did (the tools it ran, files it read, errors it hit), read the full transcript, not just a trimmed local copy.
++3. Fan out across your chat history. When authorized, delegate independent slices to Codex readers who can access the same scoped history. Tell every subagent to order candidates by thread timestamp, search the topic first and then read only the matching chats and only their relevant regions, and skip the current chat plus obvious noise (subagent, eval, and test chats). Each returns the same schema, one block per chat: topic, the user's goal, decisions, open threads, struggles and corrections, and artifacts (PRs, tickets, branches), each citing the thread link or scoped export ID. Search directly for one or two chats or when delegation is unavailable. The raw transcripts stay in the subagents. The main thread gets only their findings. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
++4. Sweep the shared record whenever the topic names a feature, file, subsystem, area, or bug. This is the default, not a judgment call, and "my work on X" does not exempt it. Investigate each available source and ask "what's the current state, what's been tried and didn't hold, and what are users still reporting". Run independent searches in parallel when practical. Null results are findings. Skip an unavailable MCP and say so. Fold what comes back into the brief. Skip this step only for pure activity recall with no named target ("what did I do this week"), where your own history and live state are the entire answer.
++5. Verify against live state. Take the PRs, branches, and tickets that the mining and the sweep surfaced and check them with `git` and the [host PR tools](../poteto-mode/references/codex.md), with `gh` as a fallback. When the answer hinges on what an agent actually did (the tools it ran, files it read, errors it hit), read the full transcript, not just a trimmed local copy.
  6. Write the brief to the contract below. Group by thread. Stay on the named topic.
 
  ## Output contract
@@ -1301,7 +1185,7 @@ diff --git a/show-me-your-work/SKILL.md b/show-me-your-work/SKILL.md
  ## Audit the log against the transcript
 
 -At the end of the run, before handing back, check the log told the truth. Read this run's transcript under the active workspace's `agent-transcripts/` directory (the system prompt names the path). Don't glob across `~/.cursor/projects/*/`. That reads unrelated private chats. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
-+At handback, audit this run’s rows against the current conversation, the [supported history](../poteto-mode/references/codex.md), and the recorded artifacts. Mark missing traces. Check only the rows from this run’s start markers up to the next run’s start marker:
++At the end of the run, before handing back, check the log told the truth. Read this run's [scoped history](../poteto-mode/references/codex.md) and mark missing traces. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
 
  - Check that every row maps to a real decision or action.
  - Check that each row's evidence resolves and shows what the row claims.
@@ -1313,7 +1197,7 @@ diff --git a/show-me-your-work/SKILL.md b/show-me-your-work/SKILL.md
 +## Independent review of the trail
 
 -Before handing back, spawn a subagent on another vendor's model than the one that did the work. Self-review is not a substitute. The subagent reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill.
-+When an independent review is authorized and available, give a fresh Codex reviewer the trail and scoped evidence. Ask it to flag:
++Before handing back, ask an independent Codex reviewer when authorized and available. The subagent reads the audit trail and the run's scoped evidence, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Report when review is inline.
 
  - Decisions logged with weak or absent evidence.
  - Verification steps skipped or claimed without proof in the transcript.

@@ -18,10 +18,8 @@
    Apply the **sequence-verifiable-units** principle skill, verifying each attempt before trying the next.
 4. Parse and compare the artifacts (JSON to sqlite, diff). "Inconclusive" or wrong-surface is not a pass. Flag it.
 5. Cite the measurement in the PR.
-6. If publication is authorized, follow [Opening a PR](opening-a-pr.md).
+6. Run **Opening a PR**.
 
 For sustained improvement against a metric rather than a one-off fix, use the Hillclimb playbook (`playbooks/hillclimb.md`).
 
 **Reply:** baseline number, post-fix number, delta, artifact path.
-
-Use the [Codex live app and worktree guidance](../references/codex.md) when the host provides the tools.

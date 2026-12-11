@@ -7,9 +7,9 @@ description: Guides users through pstack setup, $poteto-mode, and picking the sk
 
 Answer the user's question about pstack, hand them a prompt they can send, and link the file the answer came from. For a help question, don't start the work. The user asked how, and a pstack run spends real tokens, so let them send the prompt.
 
-A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read [poteto-mode](../poteto-mode/SKILL.md) and do the work under it.
+A message that asks for work, such as "use pstack to fix this bug", is not a help question. Read [`poteto-mode`](../poteto-mode/SKILL.md), do the work under it.
 
-This file maps questions to the installed skills and playbooks that hold the answers. Read the file you route to before quoting it.
+This file maps questions to the installed skills and playbooks that hold the answers. Those files own the details. Read the file you route to before you quote it, and trust it when it disagrees with this map.
 
 ## Find out what they need
 
@@ -40,7 +40,7 @@ When role preferences are absent and model choice matters, explain inheritance a
 
 For app verification, see [$create-verification-skill](../create-verification-skill/SKILL.md) and [$create-formal-verification-skill](../create-formal-verification-skill/SKILL.md). Word a first prompt with [prompting.md](references/prompting.md) when asked.
 
-If cost is the worry, explain that parallel workers and review panels add work. Use a shorter panel or a supported model or effort preference when the user wants to reduce that work. Ordinary tasks can stay in the active Codex thread.
+If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `$setup-pstack` and pick a smaller budget or supported cheaper models. An inherited role runs on the active Codex model. A shorter panel list runs fewer subagents, one for each entry. Save `$poteto-mode` for work that needs rigor.
 
 ## Start a task with `$poteto-mode`
 
@@ -98,7 +98,7 @@ Close calls:
 - `$interrogate` reviews the diff. `$blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
 - `$recall` rebuilds context across recent chats. `$ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
 - `$figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
-- `$correct` encodes fixes for recurring agent mistakes. `$no-prose` audits existing docs, rules, and skills and uses blinded ablation to decide which prose to keep.
+- `$correct` starts from recurring agent mistakes and encodes fixes. `$no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
 ## Playbooks and principles
 

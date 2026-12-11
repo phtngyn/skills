@@ -13,18 +13,18 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Read the [Codex runtime guidance](../poteto-mode/references/codex.md). Use the optional `arena runners` role preferences or run two independent Codex candidates with inherited settings. Use separate outputs and the same brief. With no delegation, compare two isolated candidates serially and disclose the shared author.
+3. Read the [Codex runtime guidance](../poteto-mode/references/codex.md). Pick runners from the `arena runners` role, or use two independent candidates with inherited Codex settings. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive. With no delegation, compare isolated candidates serially and disclose the shared author.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
 
-Run the candidates independently within the host concurrency limit. Give each the task, shared grounding, its own output path, and a request for alternatives considered and why each was rejected.
+Run all N candidates within the host concurrency limit, each with the task, the path to the shared grounding, its own output path, and instructions to produce the artifact and a short rationale naming the alternatives it considered and what it rejected.
 
 If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-Once the candidates finish, use a fresh, read-only Codex reviewer when available. The optional `arena cross-judge pool` can use another supported Codex model. Give the judge the anonymized candidates and rubric. If no independent judge can run, report that in the synthesis.
+After all Phase B candidates complete, use one independent read-only Codex judge when available. Use the optional `arena cross-judge pool` role. While you read in Phase D, the judge scores each candidate by anonymized label against the rubric and recommends a base. Report when an independent judge is unavailable.
 
 ## Phase D: Pick a base
 

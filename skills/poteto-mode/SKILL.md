@@ -5,7 +5,7 @@ description: poteto's agent style for concise, detailed responses, deliberate su
 
 # Poteto mode
 
-Resolve the installed skills root from the directory containing this skill. Read sibling `<name>/SKILL.md` files directly when a trigger calls for them. Read [Codex runtime guidance](references/codex.md) before delegation, live app verification, PR monitoring, or history access.
+Bundled skills live at `../<name>/SKILL.md` from this file. Read the [Codex runtime guidance](references/codex.md) before delegation, live app verification, PR operations, or history access.
 
 ## Non-negotiables
 
@@ -14,7 +14,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each subagent brief, PR `## Why`, and final report with the goal.
-- An authorized delegate → open its brief with the absolute path to [worker.md](worker.md), then give the goal, scope, evidence, and expected output.
+- Starting an authorized delegate → the first line of its kickoff is `Read <path>/worker.md before anything else.` Use the absolute path of this skill’s folder. Keep the rest to the goal, scope, and task.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
@@ -70,7 +70,11 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Autonomy
 
-Resolve reversible choices within the requested scope and verify them. The selected playbook governs how to do the work. The user's request and the host's rules govern permission to commit, publish, contact others, merge, deploy, or delete data. "Run until done" asks you to persist within that scope. Give a candid judgment when the user asks whether a change earns its place.
+**Just do it.** Resolve reversible choices within scope. The user's request and the host's rules govern external actions, including PRs, deployments, and deletions.
+
+**Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going within scope.
+
+**No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
 
 ## Subagents
 
@@ -78,9 +82,9 @@ Use Codex agents when the user or applicable instructions authorize delegation a
 
 Models inherit by default. [Setup pstack](../setup-pstack/SKILL.md) records optional Codex-only role preferences. Use one only when the host permits overrides and confirms the exact model and effort. The [runtime guidance](references/codex.md) covers tool choice, worktree isolation, and follow-up.
 
-You own each worker's result. Review the diff and summarize the evidence yourself. Keep second opinions independent by giving reviewers the same brief without passing along the first verdict.
+You own every subagent's work. Review the diff and write your own summary. Give a second reviewer the same prompt independently.
 
-Prefer a fresh reviewer for a new review or fix round, with the original brief, later directives, and prior report. Resume a worker only when the next step genuinely depends on its checkout or running process and the host supports resuming it.
+**Fresh subagents by default.** When delegated, give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 
 ## Writing the reply
 

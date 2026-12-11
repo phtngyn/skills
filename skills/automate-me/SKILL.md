@@ -7,13 +7,13 @@ description: "Use for \"automate me\", \"create/update/refresh my -mode skill\",
 
 A guided flow for turning the user's working conventions into a skill agents will follow. The output is one `-mode` skill tailored to them (e.g. `jay-mode`, `priya-mode`).
 
-Use [Codex skill authoring guidance](../poteto-mode/references/codex.md) and **unslop** to turn recurring working conventions into a small skill.
+This skill orchestrates three others: an inline mining pass (see step 1), `skill-creator` when available (authoring), and the **unslop** skill (prose discipline). It sequences them. It doesn't replace them.
 
 ## Flow
 
 ### 0. Check for an existing skill
 
-Look under the project’s `.agents/skills/` and the user’s `~/.agents/skills/` for a matching mode. Update a matching skill when the user requests an update. Ask only when the destination is genuinely ambiguous.
+Look recursively for `.agents/skills/**/*-mode/SKILL.md` and `~/.agents/skills/*-mode/SKILL.md` matching the user's handle. Mode skills can live in a personal category directory (`.agents/skills/<handle>/`), not only at the top level. If one exists, confirm intent when ambiguous (unless they already said "update my skill" or similar):
 
 - Update the existing skill (default for repeat runs)
 - Start fresh (rare, ask why before doing it)
@@ -27,7 +27,7 @@ Update mode changes the rest of the flow:
 
 Use the [Codex history guidance](../poteto-mode/references/codex.md). If prior chats are unavailable, work from the current chat and user-provided examples.
 
-Survey relevant conversations for recurring patterns. Split the work across authorized Codex agents only if useful and scoped evidence is available to them. Record evidence pointers for:
+Survey recent agent conversations within that scope for recurring patterns. When authorized, run parallel Codex agents across slices of history (e.g. last 2-4 weeks, split into 3 slices so each has enough material). Pick each subagent's reasoning level for the job, per the Subagents section of the **poteto-mode** skill. Each agent reads only the scoped evidence it can access, looks for the signals below, and returns a short structured list of patterns it saw with evidence pointers. Default signals worth hunting:
 
 - Response preferences (length, tone, format, "dumb it down" corrections)
 - Delegation habits (subagents, models, specialized workflows, parallelism)
@@ -40,7 +40,7 @@ Cross-check across slices before elevating a signal. Patterns seen in 2+ slices 
 
 ### 2. Ask the user directly
 
-Use a short question when the answer materially changes the new skill. The current host may offer a question tool. Ask in chat if it is unavailable.
+Mining misses intent that has not come up yet. If a missing answer materially changes the skill, ask one or two short questions. Use the host’s question tool when available.
 
 ### 3. Cluster findings
 
@@ -63,7 +63,7 @@ Use `skill-creator` when available. Placement:
 
 - Path: preserve an existing mode skill's category. For a new mode, use `.agents/skills/<handle>/<handle>-mode/SKILL.md` when the repo has an established personal category for that handle. Otherwise default to `.agents/skills/<handle>-mode/SKILL.md` in the project (or `~/.agents/skills/<handle>-mode/` if the user prefers a personal skill).
 - Handle: the user's first name or chosen identifier.
-- Frontmatter `description` names the person’s mode and use case. Example invocation is `$<handle>-mode`.
+- Frontmatter `description`: trigger on their name + `$<handle>-mode` + "work in their style", not on generic keywords like "write code" or "review PR".
 - Frontmatter formatting: follow `skill-creator`'s YAML rules. Keep `description` as one YAML scalar. Quote it or use `description: >-` with indented continuation lines when punctuation or wrapping requires it.
 - Preserve an existing invocation policy. Configure explicit-only invocation in `agents/openai.yaml` when the user requests it.
 
@@ -88,7 +88,7 @@ Write the approved skill to the intended project or user directory. Commit or op
 
 ## Evaluation
 
-A `-mode` skill is subjective output. A `skill-creator`-style test/iterate benchmark loop isn't useful here. Review the draft with the user: does it read like them? Did it miss anything? Then ship.
+A `-mode` skill is subjective output. A `skill-creator`-style test/iterate benchmark loop isn't useful here. Vibe-check with the user: does it read like them? Did it miss anything? Then ship.
 
 Run a description-optimization loop only if the skill's trigger accuracy turns out to be a problem in practice.
 

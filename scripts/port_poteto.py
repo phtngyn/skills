@@ -60,6 +60,11 @@ def normalized_files(source):
                 payload = FRONTMATTER.sub(lambda match: CURSOR_FIELDS.sub(b'', match[0]), payload, count=1)
             files[path.relative_to(source).as_posix()] = payload
         files[f'{name}/agents/openai.yaml'] = b'policy:\n  allow_implicit_invocation: false\n'
+    review_path = 'no-comments/references/comment-review.md'
+    if 'no-comments' in names and review_path not in files:
+        reviewer = (source.parent / 'agents/comment-sicko.md').read_bytes()
+        body = FRONTMATTER.sub(b'', reviewer, count=1).lstrip(b'\r\n')
+        files[review_path] = invocation.sub(rb'$\1', body)
     return files
 
 

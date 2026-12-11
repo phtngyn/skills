@@ -70,6 +70,34 @@ class PortTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Missing Codex port patch'):
                 porter.expected_files(root)
 
+    def test_comment_review_brief_uses_the_upstream_agent_body(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / 'skills'
+            skill = source / 'no-comments'
+            skill.mkdir(parents=True)
+            (skill / 'SKILL.md').write_text('---\nname: no-comments\n---\n')
+            agent = source.parent / 'agents/comment-sicko.md'
+            agent.parent.mkdir()
+            agent.write_bytes(
+                b'---\r\nname: comment-sicko\r\nmodel: host-only\r\n---\r\n'
+                b'\r\n# Comment Sicko\r\n\r\nUse /no-comments.\r\n'
+            )
+
+            files = porter.normalized_files(source)
+
+            self.assertEqual(
+                files['no-comments/references/comment-review.md'],
+                b'# Comment Sicko\r\n\r\nUse $no-comments.\r\n',
+            )
+
+            reference = skill / 'references/comment-review.md'
+            reference.parent.mkdir()
+            reference.write_bytes(b'# Bundled review brief\n')
+            self.assertEqual(
+                porter.normalized_files(source)['no-comments/references/comment-review.md'],
+                b'# Bundled review brief\n',
+            )
+
     def test_refresh_removes_tracked_obsolete_helpers_without_touching_personal_files(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

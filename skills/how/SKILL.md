@@ -11,10 +11,10 @@ If the scope is ambiguous, state your interpretation and explore. The user can r
 
 ## 1. Explain
 
-Use the brief below to explore directly. When delegation is authorized and useful, give it to one read-only Codex agent following the [runtime guidance](../poteto-mode/references/codex.md).
+When delegation is authorized, give one read-only Codex agent the user's question and the brief below. Otherwise, explore directly using the same brief.
 
 > You are writing an architectural explanation for a senior engineer. Explore the codebase and write an explanation that a senior engineer unfamiliar with this area could read and walk away with a solid mental model. They should understand the architecture well enough to start working in it confidently. You have read-only access to the codebase.
 
 ## 2. Present
 
-Present the explanation with source locations. When delegated, verify the load-bearing claims before using the result.
+Present the explanation. Light edits for clarity or context from the conversation are fine. Do not substantially rewrite it.

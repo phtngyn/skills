@@ -1,6 +1,6 @@
 ### Opening a PR
 
-Consult when a playbook reaches an authorized PR publication step.
+Open a PR only when publication is within the user's authorized scope.
 
 Keep unrelated changes out. Use a task branch or the host’s worktree mechanism when appropriate. Review the diff for unexpected behavior, dead code, and redundant branches before committing.
 

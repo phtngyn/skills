@@ -7,11 +7,11 @@ description: "Audit unstructured agent-facing prose, replace enforceable rules w
 
 Audit unstructured agent-facing text in scope, replace enforceable rules with executable code, types, lints, or tests, and keep only prose that proves its value under blinded ablation.
 
-Scope defaults to the repository root, or to the directories and files the caller names. For an audit-only request, report proposed edits and the evidence for them. Apply changes and run experiments within the scope the user requests.
+Scope defaults to the repository root, or to the directories and files the caller names. For an audit-only request, propose changes without editing.
 
 ## 1. Inventory and classify
 
-List every unstructured agent-facing file in scope, including `AGENTS.md`, other project instruction files, `.agents/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
+List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, `.agents/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
 
 ## 2. Enforce first and delete dead prose
 
@@ -22,11 +22,11 @@ Apply the **principle-encode-lessons-in-structure** skill before ablating any pr
 3. Never delete an operational, runtime, or security rule based on a speculative sketch for code you did not inspect or edit. Keep operational, risk, and policy guardrails until real enforcing code exists and passes verification.
 4. Shrink always-on root files such as `AGENTS.md` and `CLAUDE.md` to concise survivors that checks cannot catch. Keep task-specific judgment calls in on-demand skills or path-scoped rules instead of moving them into always-on root files.
 
-If zero prose survives Step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. If the requested work ends with the audit or enforcement pass, list the surviving claims that would need ablation.
+If zero prose survives Step 2, or if you are reviewing a single short file whose only survivors are concise unencodable operational or policy guardrails, stop here and reply concisely without adding an ablation section or byte-count ceremony. For an audit-only request, report proposed edits and the surviving prose.
 
 ## 3. Run a blinded ablation eval on surviving prose
 
-Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) for blinding, grading, and running each Codex configuration in isolation.
+Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) of the **poteto-mode** skill for blinding and grading hygiene whenever surviving prose remains to justify.
 
 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
 2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
@@ -34,12 +34,12 @@ Follow the [Eval playbook](../poteto-mode/playbooks/eval.md) for blinding, gradi
    - Condition A has the full current instructions and skills.
    - Condition B has domain-only instructions.
    - Condition C has minimal root instructions only, with zero skills and zero extra docs.
-4. Use [scoped host history](../poteto-mode/references/codex.md) to check actual file opens and cross-condition reads of Git history, sibling branches, or other runs. Mark these checks unverified when traces are unavailable.
-5. Grade blinded diffs and built artifacts. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests. If subjective scoring can change the decision, use an independent Codex judge where available and swap presentation order for pairwise comparisons.
+4. Audit each run for actual file opens and leaks using [scoped host history](../poteto-mode/references/codex.md). Mark these checks unverified when traces are unavailable. Distinguish files the agent actually opened from files merely sitting in the system prompt, and flag any cross-condition read of git history, sibling branches, or other runs.
+5. Grade blinded diffs and built artifacts only. Strip branch names, commit SHAs, and agent notes before grading. Score with automated probe tests and an independent blinded judge when subjective scoring matters and review is available, counterbalancing order for pairwise comparisons.
 
 ## 4. Report, prune by the rule, and encode failures
 
 1. Report the scorecard across Conditions A, B, and C with medians, replicate spreads, probe pass rates, and byte sizes before and after.
 2. List every doc and skill that was never opened, every leak or blinding defect found in transcripts or artifacts, and every case where extra text helped or hurt.
-3. Apply the pre-registered prune rule to valid results within the requested edit scope. Keep any text whose result is inconclusive and report why.
+3. Delete every doc, rule, or skill in the requested edit scope that fails the pre-registered prune rule in a valid run. Never rationalize keeping prose that missed the bar.
 4. Convert every recurring failure mode seen across replicates into a test, type, or lint instead of adding new prose.

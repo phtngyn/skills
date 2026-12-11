@@ -53,7 +53,7 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 
 ## Audit the log against the transcript
 
-At handback, audit this run’s rows against the current conversation, the [supported history](../poteto-mode/references/codex.md), and the recorded artifacts. Mark missing traces. Check only the rows from this run’s start markers up to the next run’s start marker:
+At the end of the run, before handing back, check the log told the truth. Read this run's [scoped history](../poteto-mode/references/codex.md) and mark missing traces. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
 
 - Check that every row maps to a real decision or action.
 - Check that each row's evidence resolves and shows what the row claims.
@@ -63,7 +63,7 @@ Correct the log, not the story. The audit never edits or removes a row, even an 
 
 ## Independent review of the trail
 
-When an independent review is authorized and available, give a fresh Codex reviewer the trail and scoped evidence. Ask it to flag:
+Before handing back, ask an independent Codex reviewer when authorized and available. The subagent reads the audit trail and the run's scoped evidence, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Report when review is inline.
 
 - Decisions logged with weak or absent evidence.
 - Verification steps skipped or claimed without proof in the transcript.
